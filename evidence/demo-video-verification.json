@@ -1,0 +1,28 @@
+{
+  "file": "DatasetFit-demo.mp4",
+  "duration_seconds": 112,
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "has_audio": true,
+  "bytes": 7346519,
+  "sha256": "562d5f45b76c1764e73a470d13664156c85a2009dd90a2df17fb905b87f9f3b2",
+  "full_decode": "passed",
+  "loudness": {
+    "input_i": "-16.16",
+    "input_tp": "-1.29",
+    "input_lra": "3.70",
+    "input_thresh": "-27.26",
+    "output_i": "-16.11",
+    "output_tp": "-1.50",
+    "output_lra": "3.40",
+    "output_thresh": "-27.20",
+    "normalization_type": "dynamic",
+    "target_offset": "0.11"
+  },
+  "caption_cues": 19,
+  "caption_timing": "Approximate sentence timings, supplied as burned-in captions and SRT.",
+  "visuals": "Actual app screenshots with editorial crops and clearly labeled recorded-test graphics. No fresh run is simulated.",
+  "narration": "Generated speech from the exact supplied script, normalized in the final mix.",
+  "audio_review": "Decoding, duration, signal and loudness checked. This session cannot audition audio; pronunciation and precise speech-caption alignment require a human listen."
+}

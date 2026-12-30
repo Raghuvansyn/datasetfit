@@ -1,0 +1,106 @@
+{
+  "checked_at_utc": "2026-12-30T22:24:57Z",
+  "scope": "Read-only final offline verification of the frozen DatasetFit release; recorded hosted evidence reviewed, no fresh live call or browser session.",
+  "repository_head": "1c94831609178a1069479746dedeed493db724bb",
+  "deployed_runtime_commit_from_release_record": "632e4852a6e37b667da2e6c8ddb76cbad1680586",
+  "working_tree_clean_before_and_after_checks": true,
+  "runtime_code_matches_deployed_commit": true,
+  "changes_between_runtime_commit_and_head": [
+    "README.md",
+    "VALIDATION.md",
+    "evidence/hosted-acceptance.json",
+    "evidence/hosted-release-acceptance-run.json",
+    "evidence/hosted-release-report.md",
+    "evidence/hosted-release-verification.json"
+  ],
+  "product_files_changed_by_this_check": [],
+  "backend": [
+    {
+      "python_version": "3.11.15",
+      "interpreter": "../../work/datasetfit-python311-check/bin/python",
+      "engine_tests": 9,
+      "discovered_tests": 165,
+      "total_tests": 174,
+      "failures": 0,
+      "dependency_check": "No broken requirements found."
+    },
+    {
+      "python_version": "3.13.0",
+      "interpreter": "../../work/datasetfit-venv/bin/python",
+      "engine_tests": 9,
+      "discovered_tests": 165,
+      "total_tests": 174,
+      "failures": 0,
+      "dependency_check": "No broken requirements found."
+    }
+  ],
+  "frontend": {
+    "node_version": "v24.24.0",
+    "tests": 25,
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "syntax_check": "passed"
+  },
+  "static_export": {
+    "status": "passed",
+    "run_count": 4,
+    "output": "work/datasetfit-final-freeze-export"
+  },
+  "whitespace_check": "passed",
+  "commands_working_directory": "outputs/datasetfit",
+  "commands": [
+    "../../work/datasetfit-venv/bin/python --version",
+    "../../work/datasetfit-venv/bin/python -B -m unittest test_engine.py",
+    "../../work/datasetfit-venv/bin/python -B -m unittest discover -s tests",
+    "../../work/datasetfit-venv/bin/python -m pip check",
+    "../../work/datasetfit-python311-check/bin/python --version",
+    "../../work/datasetfit-python311-check/bin/python -B -m unittest test_engine.py",
+    "../../work/datasetfit-python311-check/bin/python -B -m unittest discover -s tests",
+    "../../work/datasetfit-python311-check/bin/python -m pip check",
+    "node --version",
+    "node --check static/app.js",
+    "node --test tests/test_ui.cjs",
+    "../../work/datasetfit-venv/bin/python -B scripts/export_public_demo.py --output ../../work/datasetfit-final-freeze-export",
+    "git diff --check",
+    "git status --porcelain",
+    "git diff --name-only 632e485..HEAD"
+  ],
+  "recorded_deployed_acceptance": {
+    "source": "datasetfit/evidence/hosted-release-verification.json",
+    "run_id": "db5be869a46c4da984a67a4b2c8acc04",
+    "status": "completed",
+    "model_requests": 7,
+    "mcp_calls": 7,
+    "sample_fetches": 1,
+    "sample_rows": 200,
+    "candidate_fit": "partial",
+    "verified_providers": [
+      "exa",
+      "firecrawl"
+    ],
+    "model_retry_used_in_successful_release_run": false,
+    "reported_total_tokens": 43556,
+    "cost_usd": null,
+    "produck_credits": null,
+    "independently_reexecuted_during_this_check": false
+  },
+  "blocking_runtime_findings": [],
+  "documentation_findings": [
+    {
+      "file": "datasetfit/READINESS.md",
+      "finding": "Current-looking text still gives 105 backend/19 frontend tests and says fresh online research is not enabled; README and VALIDATION contain the later hosted evidence.",
+      "severity": "Non-runtime documentation inconsistency",
+      "action": "Use current README/VALIDATION evidence in the pitch; coordinate any documentation-only correction with the owner.",
+      "resolution": "READINESS.md corrected after this verification; product code unchanged."
+    }
+  ],
+  "limits": [
+    "This check made no browser visit, model request, MCP request, or new public data download; current hosted uptime was not rechecked.",
+    "The successful final deployed run needed no model retry; final-503 retry behavior is covered by offline regression tests.",
+    "Provider outages and model interpretation failures remain possible; retained failures must not be omitted from reliability claims.",
+    "Free-host cold starts and ephemeral filesystem resets can interrupt access and reset sessions, runs and current-store quotas.",
+    "Bounded public CSV/flat-JSON sample checks do not establish full coverage, individual uniqueness, meaning, units, licensing or causal validity.",
+    "Physical-device behavior and sustained multi-user load are not established."
+  ]
+}

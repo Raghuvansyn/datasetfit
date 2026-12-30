@@ -1,0 +1,77 @@
+1
+00:00:00,250 --> 00:00:07,750
+Before building an analysis, we need to know whether the data can answer the question.
+
+2
+00:00:07,750 --> 00:00:16,250
+DatasetFit makes that decision visible: what fits, what needs investigation, and what would require changing the
+brief.
+
+3
+00:00:16,750 --> 00:00:19,957
+Here is a captured live audit.
+
+4
+00:00:19,957 --> 00:00:25,836
+The request asks whether standard Gapminder data supports daily country-level analysis.
+
+5
+00:00:25,836 --> 00:00:32,250
+DatasetFit interprets the requirements before searching, while keeping the original question intact.
+
+6
+00:00:32,750 --> 00:00:35,324
+The requested columns are present.
+
+7
+00:00:35,324 --> 00:00:44,074
+But the source documents observations five years apart, and the inspected timestamps do not establish daily
+coverage.
+
+8
+00:00:44,074 --> 00:00:50,250
+The relevant finding is a mismatch between the question and the data.
+
+9
+00:00:50,750 --> 00:00:58,250
+The next-step advice explains what to check while preserving the question and its source restrictions.
+
+10
+00:00:58,250 --> 00:01:05,750
+A comparison at documented observation times is offered separately, clearly marked as changing the question.
+
+11
+00:01:05,750 --> 00:01:11,250
+These are suggestions grounded in recorded checks; no repair runs automatically.
+
+12
+00:01:11,750 --> 00:01:15,170
+A second captured audit inspects penguin measurements.
+
+13
+00:01:15,170 --> 00:01:20,057
+Our latest deployed run checked 200 rows across eight columns.
+
+14
+00:01:20,057 --> 00:01:27,386
+It found 199 finite numeric values in each requested measurement and returned a partial assessment.
+
+15
+00:01:27,386 --> 00:01:33,250
+That is a sample finding, not a certificate for the whole dataset.
+
+16
+00:01:33,750 --> 00:01:36,981
+Produck powers actual tool discovery and execution.
+
+17
+00:01:36,981 --> 00:01:41,135
+Matching Exa and Firecrawl receipts make that integration inspectable.
+
+18
+00:01:41,135 --> 00:01:45,288
+The report and reproducible loader carry the evidence forward.
+
+19
+00:01:45,288 --> 00:01:51,750
+DatasetFit helps an analyst choose the next step before investing in the wrong analysis.

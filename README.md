@@ -6,7 +6,7 @@ DatasetFit turns a research brief into a reviewable audit: proposed requirements
 
 The strongest demonstration is a counterexample: the standard Gapminder table has all the requested columns, yet its documented five-year observations cannot support daily analysis. A second real audit finds daily observations in UCI Bike Sharing data. Both retain verified Exa and Firecrawl execution through Produck MCP.
 
-[Two-minute judging guide](JUDGING_GUIDE.md) · [Submission write-up](SUBMISSION_WRITEUP.md) · [Validation record](VALIDATION.md)
+[Two-minute judging guide](JUDGING_GUIDE.md) · [Submission write-up](SUBMISSION_WRITEUP.md) · [Validation record](VALIDATION.md) · [60-second pitch](PITCH.md) · [Final reliability check](FINAL_RELIABILITY.md)
 
 ## Try online — no setup
 
