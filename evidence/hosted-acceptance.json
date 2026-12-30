@@ -173,5 +173,9 @@
     "run": "hosted-final-step-503.json",
     "report": "hosted-final-step-503-report.md",
     "limitation": "The final model call failed after all eight request slots were used; the unused retry allowance had no remaining capacity. No dataset sample or completed outcome is claimed for this run."
-  }
+  },
+  "final_release_recheck": "hosted-release-verification.json",
+  "final_release_run": "hosted-release-acceptance-run.json",
+  "final_release_report": "hosted-release-report.md",
+  "final_release_loader_matches_tested_loader": true
 }

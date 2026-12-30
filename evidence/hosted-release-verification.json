@@ -1,0 +1,59 @@
+{
+  "url": "https://datasetfit-live.onrender.com",
+  "commit": "632e4852a6e37b667da2e6c8ddb76cbad1680586",
+  "method": "Fresh HTTPS backend acceptance after earlier browser acceptance",
+  "started_at_utc": "2026-12-30T22:08:27.634220+00:00",
+  "run_id": "db5be869a46c4da984a67a4b2c8acc04",
+  "status": "completed",
+  "error_code": null,
+  "provider_status": null,
+  "retryable": null,
+  "usage": {
+    "input_tokens": 42874,
+    "output_tokens": 682,
+    "total_tokens": 43556,
+    "model_calls": 7,
+    "mcp_calls": 7,
+    "sample_fetches": 1,
+    "cost_usd": null,
+    "token_usage_source": "provider_reported",
+    "produck_credits": null,
+    "token_usage_complete": true,
+    "multi_service_verified": true,
+    "model_backend": "api",
+    "model_call_count_scope": "http_requests",
+    "known_input_tokens": 42874,
+    "known_output_tokens": 682,
+    "known_total_tokens": 43556,
+    "verified_provider_ids": [
+      "exa",
+      "firecrawl"
+    ]
+  },
+  "summary": "Inspected 200 rows across 1 of 1 candidate samples. Sample-fit results: 1 partial. Successful execution verified through 2 provider(s): exa, firecrawl. These are bounded sample observations; full-dataset coverage, column meaning, and license terms remain unverified.",
+  "service_receipts": [
+    {
+      "route_id": "exa:post:/search",
+      "provider_id": "exa",
+      "http_status": 200,
+      "duration_ms": 927,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 200,
+      "duration_ms": 1005,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    }
+  ],
+  "sample_counts": [
+    200
+  ]
+}

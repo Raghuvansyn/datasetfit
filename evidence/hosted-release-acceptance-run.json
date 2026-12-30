@@ -1,0 +1,408 @@
+{
+  "id": "db5be869a46c4da984a67a4b2c8acc04",
+  "status": "completed",
+  "mode": "live",
+  "validation_version": 2,
+  "request": {
+    "question": "Can I compare bill length and body mass across Palmer penguin species using one row per penguin, while checking missing measurements before analysis?",
+    "region": "",
+    "start_date": "",
+    "end_date": "",
+    "required_columns": [
+      "species",
+      "bill_length_mm",
+      "body_mass_g"
+    ],
+    "time_grain": "unspecified",
+    "mode": "live"
+  },
+  "question": "Can I compare bill length and body mass across Palmer penguin species using one row per penguin, while checking missing measurements before analysis?",
+  "summary": "Inspected 200 rows across 1 of 1 candidate samples. Sample-fit results: 1 partial. Successful execution verified through 2 provider(s): exa, firecrawl. These are bounded sample observations; full-dataset coverage, column meaning, and license terms remain unverified.",
+  "candidates": [
+    {
+      "id": "a98b11259605",
+      "name": "Palmer Penguins Dataset (penguins.csv)",
+      "url": "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv",
+      "source_url": "https://github.com/allisonhorst/palmerpenguins/blob/main/inst/extdata/penguins.csv",
+      "fit": "partial",
+      "fit_scope": "inspected_sample",
+      "reason": "Sample checks completed against the listed requirements. Meaning, units, complete coverage, and provenance still need review.",
+      "columns": [
+        "species",
+        "island",
+        "bill_length_mm",
+        "bill_depth_mm",
+        "flipper_length_mm",
+        "body_mass_g",
+        "sex",
+        "year"
+      ],
+      "sample_rows": [
+        {
+          "species": "Adelie",
+          "island": "Torgersen",
+          "bill_length_mm": "39.1",
+          "bill_depth_mm": "18.7",
+          "flipper_length_mm": "181",
+          "body_mass_g": "3750",
+          "sex": "male",
+          "year": "2007"
+        },
+        {
+          "species": "Adelie",
+          "island": "Torgersen",
+          "bill_length_mm": "39.5",
+          "bill_depth_mm": "17.4",
+          "flipper_length_mm": "186",
+          "body_mass_g": "3800",
+          "sex": "female",
+          "year": "2007"
+        },
+        {
+          "species": "Adelie",
+          "island": "Torgersen",
+          "bill_length_mm": "40.3",
+          "bill_depth_mm": "18",
+          "flipper_length_mm": "195",
+          "body_mass_g": "3250",
+          "sex": "female",
+          "year": "2007"
+        },
+        {
+          "species": "Adelie",
+          "island": "Torgersen",
+          "bill_length_mm": "NA",
+          "bill_depth_mm": "NA",
+          "flipper_length_mm": "NA",
+          "body_mass_g": "NA",
+          "sex": "NA",
+          "year": "2007"
+        },
+        {
+          "species": "Adelie",
+          "island": "Torgersen",
+          "bill_length_mm": "36.7",
+          "bill_depth_mm": "19.3",
+          "flipper_length_mm": "193",
+          "body_mass_g": "3450",
+          "sex": "female",
+          "year": "2007"
+        }
+      ],
+      "checks": [
+        {
+          "name": "Published claims",
+          "status": "unknown",
+          "detail": "Source-stated coverage of 345 individual penguins across Adelie, Gentoo, and Chinstrap species with measurements for bill length, body mass, and other traits."
+        },
+        {
+          "name": "Parseable sample",
+          "status": "pass",
+          "detail": "Inspected 200 rows and 8 columns."
+        },
+        {
+          "name": "Required columns",
+          "status": "pass",
+          "detail": "All explicitly requested columns are present in the inspected sample."
+        },
+        {
+          "name": "Question requirement: species",
+          "status": "pass",
+          "detail": "Model-inferred mapping for species: observed column species. 200 nonempty sample values were observed. Their semantic meaning and analytical suitability remain unverified."
+        },
+        {
+          "name": "Question requirement: bill length",
+          "status": "partial",
+          "detail": "Model-inferred mapping for bill length: observed column bill_length_mm. 199 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Question requirement: body mass",
+          "status": "partial",
+          "detail": "Model-inferred mapping for body mass: observed column body_mass_g. 199 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Missing values",
+          "status": "pass",
+          "detail": "0 of 1600 inspected cells are empty; this is sample-only."
+        },
+        {
+          "name": "Duplicate rows",
+          "status": "pass",
+          "detail": "0 identical rows in the inspected sample; primary-key uniqueness was not inferred."
+        },
+        {
+          "name": "Requested time coverage",
+          "status": "unknown",
+          "detail": "No requested time constraint. Observed temporal grain: year. Sample time intervals span 2007-01-01 to 2009-12-31 in 200 of 200 rows using year."
+        },
+        {
+          "name": "Requested geography",
+          "status": "unknown",
+          "detail": "No requested geographic constraint."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "GitHub Repository CSV Sample",
+          "url": "https://github.com/allisonhorst/palmerpenguins/blob/main/inst/extdata/penguins.csv"
+        }
+      ],
+      "license": "CC0 1.0 Universal",
+      "limitations": [
+        "Sample checks do not verify the complete dataset.",
+        "Some rows contain NA values for bill length and body mass which must be filtered out prior to analysis as outlined in the contract."
+      ],
+      "sample_row_count": 200,
+      "next_steps": [
+        {
+          "id": "review-question-mapping",
+          "title": "Review the question-to-column mapping",
+          "reason": "One or more proposed requirements remain unsupported or unverified.",
+          "action": "Review the original question, proposed concepts, column meanings, and expected types against the dictionaries of permitted sources. Correct a mistaken inferred mapping explicitly while preserving required fields and source restrictions. If permitted sources cannot support the requirement, report that limitation. Changing the permitted source or dataset requires your explicit choice.",
+          "evidence": [
+            {
+              "check": "Question requirement: bill length",
+              "status": "partial",
+              "detail": "Model-inferred mapping for bill length: observed column bill_length_mm. 199 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+            },
+            {
+              "check": "Question requirement: body mass",
+              "status": "partial",
+              "detail": "Model-inferred mapping for body mass: observed column body_mass_g. 199 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+            }
+          ],
+          "changes_question": false
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "timestamp": "2026-12-30T22:08:34.995649+00:00",
+      "stage": "interpret",
+      "message": "Question requirements recorded before discovery. These model-inferred mappings remain reviewable assumptions.",
+      "provider": "DatasetFit",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 2918.11
+    },
+    {
+      "timestamp": "2026-12-30T22:08:36.310533+00:00",
+      "stage": "connect",
+      "message": "Produck initialized; actual search/execute schemas loaded.",
+      "provider": "Produck",
+      "tool": "tools/list",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T22:08:37.552450+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 1241.84
+    },
+    {
+      "timestamp": "2026-12-30T22:08:38.112251+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 559.44
+    },
+    {
+      "timestamp": "2026-12-30T22:08:40.286804+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 2174.52
+    },
+    {
+      "timestamp": "2026-12-30T22:08:41.638865+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 1351.99
+    },
+    {
+      "timestamp": "2026-12-30T22:08:42.762620+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 1123.72
+    },
+    {
+      "timestamp": "2026-12-30T22:08:44.647816+00:00",
+      "stage": "discover",
+      "message": "Application independently verified route metadata.",
+      "provider": "Produck",
+      "tool": "search/getRoute",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T22:08:46.833265+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 4070.6
+    },
+    {
+      "timestamp": "2026-12-30T22:08:47.823554+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 990.26
+    },
+    {
+      "timestamp": "2026-12-30T22:08:49.318130+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 1494.51
+    },
+    {
+      "timestamp": "2026-12-30T22:08:50.290279+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 972.08
+    },
+    {
+      "timestamp": "2026-12-30T22:08:51.715822+00:00",
+      "stage": "discover",
+      "message": "Application independently verified route metadata.",
+      "provider": "Produck",
+      "tool": "search/getRoute",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T22:08:54.232412+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 3942.09
+    },
+    {
+      "timestamp": "2026-12-30T22:08:56.918286+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 2685.84
+    },
+    {
+      "timestamp": "2026-12-30T22:08:57.921567+00:00",
+      "stage": "sample",
+      "message": "Public sample inspected.",
+      "provider": "DatasetFit",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 1003.19
+    }
+  ],
+  "usage": {
+    "input_tokens": 42874,
+    "output_tokens": 682,
+    "total_tokens": 43556,
+    "model_calls": 7,
+    "mcp_calls": 7,
+    "sample_fetches": 1,
+    "cost_usd": null,
+    "token_usage_source": "provider_reported",
+    "produck_credits": null,
+    "token_usage_complete": true,
+    "multi_service_verified": true,
+    "model_backend": "api",
+    "model_call_count_scope": "http_requests",
+    "known_input_tokens": 42874,
+    "known_output_tokens": 682,
+    "known_total_tokens": 43556,
+    "verified_provider_ids": [
+      "exa",
+      "firecrawl"
+    ]
+  },
+  "error": null,
+  "analysis_contract": {
+    "source": "model_inferred",
+    "fields": [
+      {
+        "concept": "species",
+        "columns": [
+          "species",
+          "penguin_species"
+        ],
+        "kind": "text"
+      },
+      {
+        "concept": "bill length",
+        "columns": [
+          "bill_length_mm",
+          "bill length"
+        ],
+        "kind": "number"
+      },
+      {
+        "concept": "body mass",
+        "columns": [
+          "body_mass_g",
+          "body mass"
+        ],
+        "kind": "number"
+      }
+    ],
+    "time_grain": "unspecified",
+    "date_columns": [],
+    "geography_columns": [],
+    "notes": [
+      "Assumes one row per individual penguin.",
+      "Requires filtering out rows with missing bill length or body mass values before analysis."
+    ]
+  },
+  "service_receipts": [
+    {
+      "route_id": "exa:post:/search",
+      "provider_id": "exa",
+      "http_status": 200,
+      "duration_ms": 927,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 200,
+      "duration_ms": 1005,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    }
+  ],
+  "next_steps_version": 1,
+  "next_steps_notice": "Suggested next steps are advice derived from recorded checks, not new findings. No new inspection or service call was made to produce them. The original brief is unchanged; any proposed change to the question requires your choice."
+}
