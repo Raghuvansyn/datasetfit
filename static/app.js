@@ -17,6 +17,8 @@ let activeRunId = null;
 let pollTimer = null;
 let generation = 0;
 let viewingSavedRun = false;
+let healthCheckInFlight = false;
+let displayedRunId = null;
 
 function element(tag, className, text) {
   const el = document.createElement(tag);
@@ -77,7 +79,7 @@ async function fetchJson(path, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
   try {
-    const response = await fetch(path, { ...options, signal: controller.signal });
+    const response = await fetch(path, { credentials: 'same-origin', ...options, signal: controller.signal });
     let data;
     try { data = await response.json(); } catch { throw new Error('The server returned an unreadable response. Please try again.'); }
     if (!response.ok) {
@@ -92,14 +94,28 @@ async function fetchJson(path, options = {}) {
   } finally { clearTimeout(timeout); }
 }
 async function checkHealth() {
+  if (healthCheckInFlight) return;
+  healthCheckInFlight = true;
+  $('retry-connection-button').disabled = true;
+  $('retry-connection-button').textContent = 'Checking connection…';
   try {
     health = await request('/api/health');
     $('public-demo-banner').hidden = !publicDemoMode;
-    $('connection-text').textContent = publicDemoMode ? 'Public replay demo' : health.ready ? 'Live mode configured' : 'Sample demo available';
+    $('connection-text').textContent = publicDemoMode ? 'Public replay demo' : health.ready ? (health.hosted ? 'Hosted live mode configured' : 'Live mode configured') : 'Sample demo available';
     $('connection').className = `connection ${health.ready ? 'ready' : ''}`;
     $('availability-message').textContent = publicDemoMode ? 'Public demo: view captured audits or the fixed sample. New questions cannot run here.' : health.ready ? 'Live audits are configured on this computer.' : 'Live audits need setup. You can still try the sample demo.';
+    $('retry-connection-button').hidden = publicDemoMode || health.hosted !== true;
+    $('hosted-session-note').hidden = publicDemoMode || health.hosted !== true;
     if (publicDemoMode) {
       $('configuration-note').textContent = 'This public site serves saved audit evidence and a precomputed synthetic sample. No live backend, model, or Produck credentials are connected. Editing a question does not execute it; the live application requires a separately configured backend.';
+    } else if (health.hosted === true) {
+      $('availability-message').textContent = health.ready ? 'Judges can ask their own public-data question. Audits take up to 4 minutes; free capacity is limited.' : 'Hosted live audits need setup. You can still review public evidence or try the sample demo.';
+      const limits = health.limits || {};
+      const count = (value) => Number.isInteger(value) && value > 0 ? String(value) : 'not reported';
+      const capacity = `Limits: ${count(limits.session_per_day)}/session/day, ${count(limits.ip_per_day)}/IP/day, ${count(limits.global_per_day)} total/day; ${count(limits.max_active)} active run(s).`;
+      const retention = Number.isFinite(health.retention_hours) && health.retention_hours > 0 ? `Runs last at most ${health.retention_hours} hours.` : 'Run retention is limited.';
+      const persistence = health.state_persistence === 'ephemeral' ? ' Runs and daily counters reset when the free instance restarts.' : '';
+      $('configuration-note').textContent = `Questions go to the model, Produck, and downstream providers. Use public information only; avoid sensitive details. Data sent to the free Gemini service may be used to improve Google products. No account or API key is needed here. ${capacity} ${retention}${persistence} Configuration does not verify authentication; that is tested when an audit runs.`;
     } else if (!health.ready) {
       const modelMissing = health.model_backend === 'codex' ? 'the local Codex CLI with an existing login' : 'model API credentials and a model name (or the local Codex backend)';
       const missing = [!health.produck_configured && 'a Produck API key', !health.model_configured && modelMissing].filter(Boolean);
@@ -109,15 +125,29 @@ async function checkHealth() {
     } else {
       $('configuration-note').textContent = 'Live planning uses the model API configured on the DatasetFit server. Produck provides tool discovery and execution. Credentials stay on the server; authentication is checked when an audit runs.';
     }
+    updateRunAccessNote();
     if (!busy) setBusy(false);
   } catch {
     $('connection-text').textContent = 'Server unavailable';
     $('connection').className = 'connection unavailable';
-    health = { ready: false, server_unavailable: true };
-    $('availability-message').textContent = 'Server unavailable. Reconnect to run an audit or sample demo.';
-    $('configuration-note').textContent = 'The app server is unavailable. Start the DatasetFit backend to run a live audit or sample demo.';
+    health = { ...health, ready: false, server_unavailable: true };
+    $('availability-message').textContent = 'Server unavailable or still waking up. Wait a moment, then retry the connection.';
+    $('configuration-note').textContent = 'The server did not respond successfully. A free hosted instance may need time to wake up; a local server may need to be started. Retry connection checks availability only. It never restarts or resubmits an audit.';
+    $('retry-connection-button').hidden = publicDemoMode;
+    updateRunAccessNote();
     if (!busy) setBusy(false);
+  } finally {
+    healthCheckInFlight = false;
+    $('retry-connection-button').disabled = false;
+    $('retry-connection-button').textContent = 'Retry connection';
   }
+}
+function updateRunAccessNote() {
+  const hostedRun = !publicDemoMode && health?.hosted === true && typeof displayedRunId === 'string' && /^[a-f0-9]{32}$/.test(displayedRunId);
+  $('run-access-note').hidden = !hostedRun;
+  $('run-access-note').textContent = !hostedRun ? '' : Object.hasOwn(PUBLIC_RUNS, displayedRunId)
+    ? 'Public captured evidence: this replay remains available to other browsers and starts no new provider calls.'
+    : 'This run belongs to this browser session. Its link will not open in another browser. Download the report before the retention limit or an instance restart removes it.';
 }
 function startNewAudit() {
   if (busy) return;
@@ -256,6 +286,8 @@ function schedulePoll(thisGeneration) {
   }, 1200);
 }
 function renderRun(run, context = { replay: viewingSavedRun }) {
+  displayedRunId = run.id || null;
+  updateRunAccessNote();
   $('results').hidden = false;
   const terminal = ['completed', 'partial', 'failed'].includes(run.status);
   $('run-status').replaceWith(Object.assign(badge(run.status), { id: 'run-status' }));
@@ -441,6 +473,7 @@ function renderUsage(usage) {
 $('audit-form').addEventListener('submit', (event) => { event.preventDefault(); startRun('live'); });
 $('demo-button').addEventListener('click', () => startRun('demo'));
 $('new-audit-button').addEventListener('click', startNewAudit);
+$('retry-connection-button').addEventListener('click', checkHealth);
 window.addEventListener('pagehide', () => { generation++; clearTimeout(pollTimer); });
 checkHealth();
 loadRunFromLocation();

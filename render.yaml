@@ -1,0 +1,34 @@
+# Free-first deployment. Secret values are entered in Render, never in Git.
+services:
+  - type: web
+    name: datasetfit-live
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-lock.txt
+    startCommand: python scripts/start_hosted.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.11
+      - key: MODEL_BACKEND
+        value: api
+      - key: MODEL_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: MODEL_NAME
+        value: gemini-3.5-flash-lite
+      - key: MODEL_REASONING_EFFORT
+        value: low
+      - key: MODEL_API_KEY
+        sync: false
+      - key: PRODUCK_API_KEY
+        sync: false
+      - key: DATASETFIT_HOSTED
+        value: '1'
+      - key: DATASETFIT_STATE_PATH
+        value: /tmp/datasetfit/state.sqlite3
+      - key: DATASETFIT_STATE_PERSISTENCE
+        value: ephemeral
+      - key: DATASETFIT_INITIALIZE_STATE
+        value: '1'
+      - key: DATASETFIT_LIVE_ENABLED
+        value: '0'

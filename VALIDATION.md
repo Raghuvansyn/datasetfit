@@ -1,6 +1,15 @@
-# Validation record — 30 December 2026
+# Validation record
 
-## Passed
+## Current hosted-runtime checkpoint
+
+- **162 backend tests pass on Python 3.11 and 3.13:** 9 engine tests plus 153 discovered tests. **25 frontend behavior tests**, JavaScript syntax checks, and static-export regressions also pass.
+- Offline hosted checks cover session-cookie ownership of run JSON/reports/loaders, same-origin request admission, atomic daily/concurrent limits, retention and interrupted runs, public-evidence access, fail-closed storage behavior, and the live-pause switch. Frontend checks cover hosted notices, cold-start health retry, session-link boundaries, and 429/503 handling without automatic job resubmission.
+- Gemini **3.5 Flash Lite** text and function-call/result round trips succeeded. A subsequent bounded API audit verified Exa execution and inspected 150 Iris rows. Its question interpretation was malformed, so relevance stayed unknown; this does not establish complete suitability or consistent multi-service execution. Earlier attempts failed before completing the workflow.
+- The Render Free configuration/form is prepared with live admission paused. **No Render service has been deployed.** The published Sites application remains a static captured-audit and fixed-sample viewer.
+
+The historical Codex-backed live runs below remain valid evidence for that planner path. They do not validate the new hosted model path. Free-host filesystem resets may erase runs and daily counters; deployed ownership, capacity handling, provider execution, and restart behavior remain acceptance work. See [hosted deployment status and acceptance checks](HOSTED_DEPLOYMENT.md). Local test passes are not a claim that a new GitHub commit or deployment has passed CI.
+
+## Earlier baseline (historical)
 
 - 83 backend tests covering the engine, HTTP contract, data boundaries, usage, local planner isolation, controlled route execution, provider-receipt evidence, and exported live-parser consistency.
 - Frontend JavaScript syntax and referenced HTML element checks.
@@ -68,7 +77,7 @@ The bike-demand recheck, Gapminder daily-limit, and Delhi Markdown reports were 
 
 ## Still unverified
 
-- Hosted model API compatibility (the local Codex planner is tested separately).
+- Complete hosted-model acceptance, including valid question interpretation, public execution, and service availability (local Codex evidence is separate).
 - Reproducibility across a wider variety of unfamiliar questions. Autonomous sample inspection succeeded for two dataset families; the third live research attempt encountered a download failure, and later local inspection did not establish its requested geography or period.
 - Full-dataset coverage and source licensing/provenance beyond the observed evidence.
 - Physical iOS/Android devices, deployed authentication, persistent storage, and concurrent multi-user behavior.
@@ -88,11 +97,11 @@ Desktop Chrome verified that the Delhi replay clears to an empty focused questio
 
 A credential-free static export was published through Sites. The bundle contains three featured captured live audits and one fixed synthetic sample, generated with the same Python engine, next-step enrichment, report renderer, and loader generator used by the local app. Source snapshots, original requests, events, and usage remain unchanged. The public build makes no new model or Produck calls and cannot execute a custom question.
 
-The current version passed **100 backend tests on Python 3.11 and 3.13** (9 engine plus 91 boundary/export tests) and **15 frontend behavior tests**. Four new export tests cover the exact file/run allowlist, source immutability, forbidden external calls, fixture-loader behavior, absent Delhi loader, credential-shaped input rejection, and safe output replacement. Five new frontend tests cover static-only routing, rejected POST/unknown paths/IDs, fixed-sample behavior, replay/reset/downloads, and rejection of malformed or unfinished records. The existing ten local-mode tests continue to pass. CI also builds the static export on both Python versions.
+That public-demo checkpoint passed **100 backend tests on Python 3.11 and 3.13** (9 engine plus 91 boundary/export tests) and **15 frontend behavior tests**. Four new export tests cover the exact file/run allowlist, source immutability, forbidden external calls, fixture-loader behavior, absent Delhi loader, credential-shaped input rejection, and safe output replacement. Five new frontend tests cover static-only routing, rejected POST/unknown paths/IDs, fixed-sample behavior, replay/reset/downloads, and rejection of malformed or unfinished records. The existing ten local-mode tests continued to pass. CI also builds the static export on both Python versions.
 
 Chrome review of the exact exported bundle confirmed the public notice, disabled fresh-audit control, real Gapminder replay and artifact links, synthetic sample, and Start a new audit reset. The notice and controls wrap at a 320-pixel emulated viewport; desktop layout was restored afterward. These are browser-emulation checks, not physical-device tests.
 
-No model login, Produck key, backend process, or private local path is included in the deployment. Public-source and export scans passed. Full cloud live planning remains unverified and requires a compatible hosted model account and public-use access/budget controls.
+No model login, Produck key, backend process, or private local path is included in the deployment. Public-source and export scans passed. The current hosted model and runtime status is recorded at the top of this document; the static deployment does not validate fresh cloud planning.
 
 ## Independent re-verification and repairs
 

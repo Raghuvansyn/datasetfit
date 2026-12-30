@@ -13,6 +13,8 @@ const appSource = fs.readFileSync(path.join(staticRoot, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(staticRoot, 'index.html'), 'utf8');
 const savedId = 'a323adc79cc949be8bf87c51a3b569a8';
 const sampleId = '00000000000000000000000000000001';
+const hostedHealth = { ready: true, hosted: true, produck_configured: true, model_configured: true, model_backend: 'api', retention_hours: 24,
+  limits: { session_per_day: 3, ip_per_day: 5, global_per_day: 20, max_active: 1 }, state_persistence: 'ephemeral' };
 const hostile = '<img src=x onerror="alert(1)"><script>alert(2)</script> javascript:alert(3)';
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const walk = (node) => [node, ...(node.children || []).flatMap(walk)];
@@ -48,12 +50,13 @@ function run(overrides = {}) {
 
 function harness({ savedRun = run(), query = `?run=${savedId}`, post,
   health = { ready: true, produck_configured: true, model_configured: true, model_backend: 'api' }, healthError = null, healthStatus = 200,
-  publicDemo = false, publicRuns = {} } = {}) {
+  publicDemo = false, publicRuns = {}, healthSequence = null, postStatus = 200, apiRuns = {}, fastPoll = false } = {}) {
   const elements = new Map();
   const timers = new Set();
   const calls = [];
   const failures = [];
   const windowListeners = new Map();
+  let healthIndex = 0;
 
   class Element {
     constructor(tag) {
@@ -113,6 +116,7 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post,
     createElement(tag) { return new Element(tag); },
     createTextNode(text) { const element = new Element('#text'); element.textContent = text; return element; }
   };
+  Object.defineProperty(document, 'cookie', { get() { throw new Error('The UI must not read session cookies.'); }, set() { throw new Error('The UI must not write session cookies.'); } });
   const location = new URL(`http://127.0.0.1:8765/${query}#results`);
   const window = {
     location,
@@ -124,12 +128,12 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post,
   const context = vm.createContext({
     document, window, URL, URLSearchParams, AbortController, console,
     setTimeout(callback, delay) {
-      const timer = setTimeout(() => { timers.delete(timer); callback(); }, delay);
+      const timer = setTimeout(() => { timers.delete(timer); callback(); }, fastPoll && delay === 1200 ? 0 : delay);
       timer.unref(); timers.add(timer); return timer;
     },
     clearTimeout(timer) { clearTimeout(timer); timers.delete(timer); },
     async fetch(url, options = {}) {
-      const call = { path: String(url), method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : null };
+      const call = { path: String(url), method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : null, credentials: options.credentials, headers: options.headers || {} };
       calls.push(call);
       const staticRun = call.path.match(/^\/public-data\/runs\/([a-f0-9]{32})\.json$/);
       if (publicDemo && staticRun && call.method === 'GET') {
@@ -137,11 +141,19 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post,
         return data === undefined ? response({ detail: 'Captured file unavailable.' }, 404) : response(data);
       }
       if (call.path === '/api/health' && call.method === 'GET') {
+        if (healthSequence) {
+          let next = healthSequence[Math.min(healthIndex++, healthSequence.length - 1)];
+          if (typeof next === 'function') next = await next();
+          if (next.error) throw next.error;
+          return response(next.body, next.status || 200);
+        }
         if (healthError) throw healthError;
         return response(health, healthStatus);
       }
+      const apiRun = call.path.match(/^\/api\/runs\/([a-f0-9]{32})$/);
+      if (apiRun && call.method === 'GET' && Object.hasOwn(apiRuns, apiRun[1])) return response(apiRuns[apiRun[1]]);
       if (call.path === `/api/runs/${savedId}` && call.method === 'GET') return response(savedRun);
-      if (call.path === '/api/runs' && call.method === 'POST' && post) return response(await post(call.body));
+      if (call.path === '/api/runs' && call.method === 'POST' && post) return response(await post(call.body), postStatus);
       failures.push(call);
       return response({ detail: 'Unexpected test request.' }, 500);
     }
@@ -361,6 +373,8 @@ test('public mode exposes replay availability without backend requests or live c
   assert.equal(ui.element('setup-details').open, false);
   assert.equal(ui.element('run-button').disabled, true);
   assert.equal(ui.element('demo-button').disabled, false);
+  assert.equal(ui.element('retry-connection-button').hidden, true);
+  assert.equal(ui.element('hosted-session-note').hidden, true);
   assert.deepEqual(ui.calls, [], 'Public health is a local capability declaration, not an API request.');
 });
 
@@ -500,4 +514,100 @@ test('an oversized hostile preview remains text-only and bounded to sixty column
   assert.equal(walk(table).filter((node) => node.tagName === 'TD').length, 300);
   assert.ok(!walk(table).some((node) => ['IMG', 'SCRIPT', 'IFRAME', 'A', 'BUTTON'].includes(node.tagName)));
   assert.deepEqual(ui.failures, []);
+});
+
+test('hosted judges can submit and poll one session run with explicit limits and provider disclosure', async (t) => {
+  const id = 'f'.repeat(32);
+  const question = 'Which public datasets describe monthly Delhi rainfall?';
+  const complete = run({ id, question, request: { question, time_grain: 'month' } });
+  const ui = harness({ query: '', health: hostedHealth, fastPoll: true,
+    post: (brief) => run({ id, status: 'running', question: brief.question, request: brief, candidates: [] }), apiRuns: { [id]: complete } });
+  t.after(() => ui.dispose()); await tick();
+  assert.equal(ui.element('run-button').disabled, false);
+  assert.match(ui.element('connection-text').textContent, /configured/i);
+  assert.match(ui.element('availability-message').textContent, /own public-data question.*4 minutes.*limited/i);
+  assert.equal(ui.element('hosted-session-note').hidden, false);
+  assert.equal(ui.element('setup-details').open, false);
+  const details = ui.element('configuration-note').textContent;
+  for (const phrase of ['Produck', 'downstream providers', 'avoid sensitive', 'Gemini', 'improve Google products', '3/session/day', '5/IP/day', '20 total/day', '1 active', 'at most 24 hours', 'daily counters reset']) assert.ok(details.includes(phrase), phrase);
+  assert.match(details, /Configuration does not verify authentication/);
+
+  ui.element('question').value = question;
+  ui.element('time-grain').value = 'month';
+  ui.dispatch('audit-form', 'submit');
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 1);
+  assert.equal(ui.calls.filter((call) => call.path === `/api/runs/${id}`).length, 1);
+  assert.ok(ui.calls.every((call) => call.credentials === 'same-origin'));
+  assert.ok(ui.calls.every((call) => !Object.keys(call.headers).some((name) => /authorization|api.key|cookie/i.test(name))));
+  assert.equal(ui.element('run-status').textContent, 'Complete');
+  assert.equal(ui.element('run-access-note').hidden, false);
+  assert.match(ui.element('run-access-note').textContent, /browser session.*will not open in another browser/);
+  assert.equal(ui.element('report-download').href, `/api/runs/${id}/report`);
+  assert.deepEqual(ui.failures, []);
+});
+
+test('cold-start Retry connection only checks health, preserves the draft, and guards duplicate retries', async (t) => {
+  let wake;
+  const ui = harness({ query: '', healthSequence: [{ status: 503, body: { detail: 'The free service is waking up.' } }, () => new Promise((resolve) => { wake = resolve; })] });
+  t.after(() => ui.dispose()); await tick();
+  ui.element('question').value = 'Keep this draft during the cold start.';
+  assert.match(ui.element('availability-message').textContent, /unavailable or still waking up/i);
+  assert.equal(ui.element('run-button').disabled, true);
+  assert.equal(ui.element('demo-button').disabled, true);
+  assert.equal(ui.element('retry-connection-button').hidden, false);
+  assert.equal(ui.element('retry-connection-button').type, 'button');
+  ui.dispatch('retry-connection-button', 'click');
+  ui.dispatch('retry-connection-button', 'click');
+  assert.equal(ui.element('retry-connection-button').disabled, true);
+  assert.equal(ui.calls.length, 2);
+  wake({ body: hostedHealth }); await tick();
+  assert.equal(ui.element('question').value, 'Keep this draft during the cold start.');
+  assert.equal(ui.element('run-button').disabled, false);
+  assert.equal(ui.element('demo-button').disabled, false);
+  assert.equal(ui.element('retry-connection-button').disabled, false);
+  assert.deepEqual(ui.calls.map(({ path, method }) => [path, method]), [['/api/health', 'GET'], ['/api/health', 'GET']]);
+  assert.deepEqual(ui.failures, []);
+});
+
+for (const status of [429, 503]) {
+  test(`hosted HTTP ${status} preserves the backend detail and health retry never reposts the job`, async (t) => {
+    const detail = status === 429 ? 'Daily session quota reached. Please try a public replay.' : 'Free live capacity is currently unavailable. Please try later.';
+    const ui = harness({ query: '', health: hostedHealth, postStatus: status, post: () => ({ detail }) });
+    t.after(() => ui.dispose()); await tick();
+    ui.element('question').value = 'Find public rainfall observations for Delhi.';
+    ui.dispatch('audit-form', 'submit'); await tick();
+    assert.equal(ui.element('run-error').textContent, detail);
+    assert.equal(ui.element('run-status').textContent, 'Failed');
+    assert.equal(ui.element('new-audit-button').disabled, false);
+    ui.dispatch('retry-connection-button', 'click'); await tick();
+    assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 1);
+    assert.equal(ui.calls.filter((call) => call.path === '/api/health').length, 2);
+    assert.equal(ui.element('run-error').textContent, detail);
+    assert.equal(ui.element('question').value, 'Find public rainfall observations for Delhi.');
+    assert.equal(ui.element('report-download').hidden, true);
+    assert.deepEqual(ui.failures, []);
+  });
+}
+
+test('hosted evidence replays remain publicly identified instead of being labeled private session runs', async (t) => {
+  const ui = harness({ health: hostedHealth }); t.after(() => ui.dispose()); await tick();
+  assert.equal(ui.element('run-access-note').hidden, false);
+  assert.match(ui.element('run-access-note').textContent, /Public captured evidence.*available to other browsers/);
+  assert.ok(ui.calls.every((call) => call.method === 'GET'));
+  ui.dispatch('new-audit-button', 'click');
+  assert.equal(ui.element('run-access-note').hidden, true);
+  assert.equal(ui.element('run-access-note').textContent, '');
+  assert.deepEqual(ui.failures, []);
+});
+
+test('an unconfigured hosted server does not invite live submission or require a visitor API key', async (t) => {
+  const ui = harness({ query: '', health: { ...hostedHealth, ready: false, model_configured: false } });
+  t.after(() => ui.dispose()); await tick();
+  assert.equal(ui.element('run-button').disabled, true);
+  assert.equal(ui.element('demo-button').disabled, false);
+  assert.match(ui.element('availability-message').textContent, /Hosted live audits need setup/);
+  assert.match(ui.element('configuration-note').textContent, /No account or API key is needed here/);
+  assert.doesNotMatch(ui.element('configuration-note').textContent, /on this computer|local Codex CLI/);
+  assert.deepEqual(ui.calls.map(({ path, method }) => [path, method]), [['/api/health', 'GET']]);
 });

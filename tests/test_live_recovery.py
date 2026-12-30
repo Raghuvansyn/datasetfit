@@ -41,11 +41,11 @@ CONFIG = {"produck": "FAKE_TEST_ROUTER_KEY", "model_key": "FAKE_TEST_MODEL_KEY",
           "model_name": "synthetic-test-model", "model_backend": "api"}
 
 
-def model_message(content=None, *, tool=None, code=None):
+def model_message(content=None, *, tool=None, code=None, arguments=None):
     message = {"content": json.dumps(content) if content is not None else None}
     if tool:
         message["tool_calls"] = [{"id": "synthetic_" + tool, "type": "function",
-                                  "function": {"name": tool, "arguments": json.dumps({"code": code})}}]
+                                  "function": {"name": tool, "arguments": json.dumps(arguments if arguments is not None else {"code": code})}}]
     return {"choices": [{"message": message}],
             "usage": {"prompt_tokens": 10, "completion_tokens": 2, "total_tokens": 12}}
 
@@ -59,8 +59,8 @@ def discovery():
     return model_message(tool="search", code="async () => await produck.getRoute(" + json.dumps(EXA) + ")")
 
 
-def execute(route):
-    return model_message(tool="execute", code=proposal(route))
+def execute(route, *, backend="api"):
+    return model_message(tool="execute", code=proposal(route)) if backend == "codex" else model_message(tool="execute", arguments=parse_call(proposal(route)))
 
 
 def result(value):
@@ -78,7 +78,7 @@ def receipt(route, status):
 
 
 class OfflineLiveRecoveryTests(unittest.TestCase):
-    def exercise(self, responses, transport, *, expect_failure=False, budget=None):
+    def exercise(self, responses, transport, *, expect_failure=False, budget=None, backend="api", model_steps=None):
         run = new_run(copy.deepcopy(BRIEF))
         client = AsyncMock()
         client.__aenter__.return_value = client
@@ -91,21 +91,28 @@ class OfflineLiveRecoveryTests(unittest.TestCase):
         response_iterator = iter(responses)
 
         async def scripted_model(config, messages, tools):
-            captured.append(copy.deepcopy({"messages": messages, "tools": tools}))
+            captured.append(copy.deepcopy({"messages": messages, "tools": tools,
+                                           "json_mode": config.get("model_json_mode", False)}))
             if len(captured) == 1:
                 self.assertEqual(tools, [])
                 self.assertEqual(client.call_tool.await_count, 0)
             return next(response_iterator)
 
         addresses = [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("93.184.216.34", 443))]
+        def resolve(host, *args, **kwargs):
+            if host == "127.0.0.1":
+                return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("127.0.0.1", 80))]
+            return addresses
         with patch("mcp.Client", return_value=client), \
-             patch.object(gateway, "configuration", return_value=CONFIG), \
+             patch.object(gateway, "configuration", return_value={**CONFIG, "model_backend": backend, "codex_bin": sys.executable}), \
              patch.object(gateway, "request_model", side_effect=scripted_model) as model, \
              patch.object(gateway, "MAX_MCP_CALLS", gateway.MAX_MCP_CALLS if budget is None else budget), \
-             patch("socket.getaddrinfo", return_value=addresses), \
+             patch.object(gateway, "MAX_MODEL_STEPS", gateway.MAX_MODEL_STEPS if model_steps is None else model_steps), \
+             patch("socket.getaddrinfo", side_effect=resolve), \
              patch("engine.fetch_public", return_value={"body": SAMPLE, "truncated": False}) as fetch:
             if expect_failure:
-                with self.assertRaisesRegex(ValueError, "successful discovery-and-execution sequence was not established"):
+                pattern = expect_failure if isinstance(expect_failure, str) else "successful discovery-and-execution sequence was not established"
+                with self.assertRaisesRegex(ValueError, pattern):
                     asyncio.run(gateway.live_run(run, copy.deepcopy(BRIEF)))
             else:
                 asyncio.run(gateway.live_run(run, copy.deepcopy(BRIEF)))
@@ -117,6 +124,28 @@ class OfflineLiveRecoveryTests(unittest.TestCase):
         interpreted_brief = json.loads(captured[1]["messages"][1]["content"])
         self.assertEqual(interpreted_brief["analysis_contract"], run["analysis_contract"])
         return run, client, fetch, captured
+
+    def test_json_mode_is_used_for_contract_and_tool_free_final_round_only(self):
+        responses = [model_message(CONTRACT), discovery(), execute(EXA), model_message(FINAL)]
+        run, client, fetch, captured = self.exercise(responses, [metadata(EXA), metadata(EXA), receipt(EXA, 200)], model_steps=3)
+        self.assertEqual(run["usage"]["model_calls"], 4)
+        self.assertEqual([item["json_mode"] for item in captured], [True, False, False, True])
+        self.assertEqual([bool(item["tools"]) for item in captured], [False, True, True, False])
+        self.assertIn("Remaining MCP calls: 12", captured[1]["messages"][-1]["content"])
+        self.assertIn("Remaining MCP calls: 11", captured[2]["messages"][-1]["content"])
+        self.assertIn("tool-free final round", captured[2]["messages"][-1]["content"])
+        self.assertIn("final planning round", captured[-1]["messages"][-1]["content"])
+        self.assertEqual(client.call_tool.await_count, 3)
+
+    def test_unexpected_final_round_tool_call_is_never_dispatched(self):
+        responses = [model_message(CONTRACT), discovery(), execute(EXA)]
+        run, client, fetch, captured = self.exercise(responses, [metadata(EXA)], model_steps=2,
+            expect_failure="The final planning round cannot execute tools")
+        self.assertTrue(captured[-1]["json_mode"])
+        self.assertEqual(captured[-1]["tools"], [])
+        self.assertEqual(client.call_tool.await_count, 1)
+        self.assertEqual(run["service_receipts"], [])
+        fetch.assert_not_called()
 
     def test_provider_failure_is_preserved_then_recovery_validates_two_providers_and_sample(self):
         responses = [model_message(CONTRACT), discovery(), execute(EXA), execute(EXA), execute(FIRECRAWL), model_message(FINAL)]
@@ -149,6 +178,47 @@ class OfflineLiveRecoveryTests(unittest.TestCase):
         self.assertEqual([item["route_id"] for item in dispatched], [EXA, EXA, FIRECRAWL])
         self.assertEqual(dispatched[-1]["body"]["formats"], ["markdown"])
         self.assertTrue(dispatched[-1]["body"]["onlyMainContent"])
+        # The planner sees a structured adapter, but actual MCP execution remains
+        # the independently verified, application-constructed code call.
+        definitions = {item["function"]["name"]: item["function"] for item in captured[1]["tools"]}
+        self.assertEqual(set(definitions["execute"]["parameters"]["properties"]), {"route_id", "path_params", "query", "body"})
+        self.assertEqual(set(definitions["search"]["parameters"]["properties"]), {"code"})
+        self.assertEqual(definitions["search"]["description"], "Synthetic tool definition")
+        self.assertIn("Synthetic tool definition", definitions["execute"]["description"])
+        for call in client.call_tool.await_args_list:
+            self.assertEqual(set(call.args[1]), {"code"})
+        self.assertEqual([call.args[0] for call in client.call_tool.await_args_list],
+                         ["search", "search", "execute", "execute", "search", "execute"])
+
+    def test_structured_execute_cannot_bypass_policy_or_metadata_checks(self):
+        cases = [
+            ({"route_id": EXA, "headers": {"Authorization": "FAKE"}, "body": {"query": "public data"}}, []),
+            ({"route_id": EXA, "body": {"query": "public data", "api_key": "FAKE"}}, [metadata(EXA)]),
+            ({"route_id": FIRECRAWL, "body": {"url": "http://127.0.0.1/private"}}, [metadata(FIRECRAWL)]),
+            ({"route_id": "github:post:/repos/{owner}/{repo}/issues", "body": {"title": "forbidden write"}},
+             [metadata("github:post:/repos/{owner}/{repo}/issues")]),
+        ]
+        for arguments, lookups in cases:
+            with self.subTest(route=arguments["route_id"], fields=list(arguments)):
+                responses = [model_message(CONTRACT), discovery(),
+                             model_message(tool="execute", arguments=arguments), model_message(FINAL)]
+                run, client, fetch, captured = self.exercise(responses, [metadata(EXA), *lookups], expect_failure=True)
+                self.assertTrue(all(call.args[0] == "search" for call in client.call_tool.await_args_list))
+                self.assertEqual(client.call_tool.await_count, 1 + len(lookups))
+                self.assertEqual(run["service_receipts"], [])
+                self.assertEqual(run["candidates"], [])
+                fetch.assert_not_called()
+                self.assertTrue(any(item["status"] == "error" for item in run["events"]))
+
+    def test_codex_keeps_original_code_schema_and_controlled_transport(self):
+        responses = [model_message(CONTRACT), discovery(), execute(EXA, backend="codex"), model_message(FINAL)]
+        run, client, fetch, captured = self.exercise(responses, [metadata(EXA), metadata(EXA), receipt(EXA, 200)], backend="codex")
+        self.assertEqual(run["status"], "completed")
+        definitions = {item["function"]["name"]: item["function"] for item in captured[1]["tools"]}
+        self.assertEqual(set(definitions["execute"]["parameters"]["properties"]), {"code"})
+        self.assertEqual(definitions["execute"]["description"], "Synthetic tool definition")
+        self.assertEqual(captured[1]["messages"][0]["content"], gateway.SYSTEM)
+        self.assertEqual(parse_call(client.call_tool.await_args_list[-1].args[1]["code"])["route_id"], EXA)
 
     def test_all_provider_failures_cannot_promote_model_claims_into_candidates(self):
         responses = [model_message(CONTRACT), discovery(), execute(EXA), execute(FIRECRAWL), model_message(FINAL)]

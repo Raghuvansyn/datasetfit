@@ -213,6 +213,23 @@ async def inspect_live_candidates(run: dict, request: dict, raw_candidates: list
 
 
 _CURATED_RUN_ERRORS = {
+    "The hosted audit stopped because its private result store became unavailable. No further audit calls were started.",
+    'The hosted audit stopped or exceeded its time limit before completion. Partial observations are retained.',
+    'The model API address is not configured correctly.',
+    'The model API requires a credential-free HTTPS address.',
+    'The model service is not configured.',
+    'The model reasoning setting is not supported.',
+    'The model service reached its rate or quota limit. Please try again later.',
+    'The model service could not authenticate this server. The operator needs to check its configuration.',
+    'The configured model is currently unavailable.',
+    'The model service returned a redirect that was blocked to protect its credentials.',
+    'The model service rejected the request. The operator needs to check model compatibility.',
+    'The model service did not respond within the time limit.',
+    'The model service could not be reached.',
+    'The model service connection failed.',
+    'The model response exceeded the allowed size.',
+    'The model service returned an unreadable response.',
+
     "The four-minute run budget was reached. Partial observations are retained.",
     "Live mode requires Produck credentials and a configured model backend.",
     "The Produck router did not advertise both required tools.",
