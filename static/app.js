@@ -9,6 +9,8 @@ const PUBLIC_RUNS = Object.freeze({
   cd11d3da3d4444a2a9478a4ae0505288: 'live',
   [PUBLIC_SAMPLE_ID]: 'demo'
 });
+// Hosted public evidence also includes Iris; the static export stays narrower.
+const PUBLIC_EVIDENCE_IDS = Object.freeze([...Object.keys(PUBLIC_RUNS), '293199812b1c45b282d2a6c13091437e']);
 const statusLabels = { pass: 'Passed', reject: 'Mismatch', partial: 'Partial results', unknown: 'Unverified', pending: 'Queued', running: 'In progress', completed: 'Complete', failed: 'Failed' };
 const candidateLabels = { pass: 'Sample checks passed', reject: 'Sample mismatch', partial: 'Needs review', unknown: 'Unverified' };
 let busy = false;
@@ -145,7 +147,7 @@ async function checkHealth() {
 function updateRunAccessNote() {
   const hostedRun = !publicDemoMode && health?.hosted === true && typeof displayedRunId === 'string' && /^[a-f0-9]{32}$/.test(displayedRunId);
   $('run-access-note').hidden = !hostedRun;
-  $('run-access-note').textContent = !hostedRun ? '' : Object.hasOwn(PUBLIC_RUNS, displayedRunId)
+  $('run-access-note').textContent = !hostedRun ? '' : PUBLIC_EVIDENCE_IDS.includes(displayedRunId)
     ? 'Public captured evidence: this replay remains available to other browsers and starts no new provider calls.'
     : 'This run belongs to this browser session. Its link will not open in another browser. Download the report before the retention limit or an instance restart removes it.';
 }

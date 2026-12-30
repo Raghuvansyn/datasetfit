@@ -424,7 +424,7 @@ test('public replay restores inputs and static downloads, reset stays local, and
 
 test('public request routing rejects unknown IDs, arbitrary paths, bodies, and every POST before fetching', async (t) => {
   const ui = harness({ publicDemo: true, query: '' }); t.after(() => ui.dispose()); await tick();
-  for (const route of ['/api/runs/' + 'f'.repeat(32), '/api/runs/../../secrets', `/api/runs/${savedId}?refresh=1`, '/api/health?token=x', '/private/config', 'https://example.com/api/runs/' + savedId]) {
+  for (const route of ['/api/runs/' + 'f'.repeat(32), '/api/runs/293199812b1c45b282d2a6c13091437e', '/api/runs/../../secrets', `/api/runs/${savedId}?refresh=1`, '/api/health?token=x', '/private/config', 'https://example.com/api/runs/' + savedId]) {
     await assert.rejects(ui.request(route), /not included in this public demo/i);
   }
   for (const options of [{ method: 'POST', body: JSON.stringify({ mode: 'live', question: 'New research' }) }, { method: 'POST', body: JSON.stringify({ mode: 'demo' }) }, { method: 'PATCH' }, { method: 42 }, { method: 'GET', body: '{}' }]) {
@@ -591,14 +591,17 @@ for (const status of [429, 503]) {
 }
 
 test('hosted evidence replays remain publicly identified instead of being labeled private session runs', async (t) => {
-  const ui = harness({ health: hostedHealth }); t.after(() => ui.dispose()); await tick();
-  assert.equal(ui.element('run-access-note').hidden, false);
-  assert.match(ui.element('run-access-note').textContent, /Public captured evidence.*available to other browsers/);
-  assert.ok(ui.calls.every((call) => call.method === 'GET'));
-  ui.dispatch('new-audit-button', 'click');
-  assert.equal(ui.element('run-access-note').hidden, true);
-  assert.equal(ui.element('run-access-note').textContent, '');
-  assert.deepEqual(ui.failures, []);
+  for (const id of [savedId, '293199812b1c45b282d2a6c13091437e']) {
+    const ui = harness({ health: hostedHealth, query: `?run=${id}`, apiRuns: { [id]: run({ id }) } });
+    t.after(() => ui.dispose()); await tick();
+    assert.equal(ui.element('run-access-note').hidden, false);
+    assert.match(ui.element('run-access-note').textContent, /Public captured evidence.*available to other browsers/);
+    assert.ok(ui.calls.every((call) => call.method === 'GET'));
+    ui.dispatch('new-audit-button', 'click');
+    assert.equal(ui.element('run-access-note').hidden, true);
+    assert.equal(ui.element('run-access-note').textContent, '');
+    assert.deepEqual(ui.failures, []);
+  }
 });
 
 test('an unconfigured hosted server does not invite live submission or require a visitor API key', async (t) => {

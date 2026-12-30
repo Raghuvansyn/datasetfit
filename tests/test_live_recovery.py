@@ -147,6 +147,44 @@ class OfflineLiveRecoveryTests(unittest.TestCase):
         self.assertEqual(run["service_receipts"], [])
         fetch.assert_not_called()
 
+    def test_public_summary_uses_inspected_results_instead_of_confident_model_claims(self):
+        claim = copy.deepcopy(FINAL)
+        claim["summary"] = "UNSUPPORTED_MODEL_CLAIM: Every requirement is verified and the entire dataset is ready."
+        wrong_contract = copy.deepcopy(CONTRACT)
+        wrong_contract["fields"][0]["columns"] = ["not_in_the_sample"]
+        responses = [model_message(wrong_contract), discovery(), execute(EXA), model_message(claim)]
+        run, _, _, _ = self.exercise(responses, [metadata(EXA), metadata(EXA), receipt(EXA, 200)])
+        self.assertEqual(run["candidates"][0]["fit"], "reject")
+        self.assertNotIn("UNSUPPORTED_MODEL_CLAIM", run["summary"])
+        self.assertNotIn("entire dataset is ready", run["summary"])
+        self.assertIn("Inspected 2 rows across 1 of 1 candidate samples", run["summary"])
+        self.assertIn("1 rejected", run["summary"])
+        self.assertIn("1 provider(s): exa", run["summary"])
+        self.assertIn("Cross-service corroboration was not established", run["summary"])
+        self.assertIn("remain unverified", run["summary"])
+
+    def test_summary_does_not_count_failed_receipts_or_invent_uninspected_rows(self):
+        run = {"candidates": [{"fit": "unknown", "sample_rows": []}],
+               "service_receipts": [{"provider_id": "exa", "succeeded": False}]}
+        summary = gateway.observation_summary(run)
+        self.assertIn("Inspected 0 rows across 0 of 1 candidate samples", summary)
+        self.assertIn("1 unknown", summary)
+        self.assertIn("0 provider(s)", summary)
+        self.assertNotIn(": exa", summary)
+        self.assertIn("no row-level evidence", summary)
+
+    def test_phase_guidance_reserves_discovery_and_execution_without_extra_calls(self):
+        early = gateway.planning_guidance(0, 0, set())
+        verification = gateway.planning_guidance(gateway.MAX_MODEL_STEPS - 3, 5, {"exa"})
+        last = gateway.planning_guidance(gateway.MAX_MODEL_STEPS - 2, 7, {"exa"})
+        self.assertIn("not the dataset name", early)
+        self.assertIn("two tool-capable turns", early)
+        self.assertIn("2 tool-capable turns", verification)
+        self.assertIn("scrape a public webpage to markdown", verification)
+        self.assertIn("execute the discovered permitted route next turn", verification)
+        self.assertIn("do not start discovery", last)
+        self.assertIn("Never make a call merely for service counts", last)
+
     def test_provider_failure_is_preserved_then_recovery_validates_two_providers_and_sample(self):
         responses = [model_message(CONTRACT), discovery(), execute(EXA), execute(EXA), execute(FIRECRAWL), model_message(FINAL)]
         transport = [metadata(EXA), metadata(EXA), receipt(EXA, 502), receipt(EXA, 200),

@@ -32,3 +32,5 @@ services:
         value: '1'
       - key: DATASETFIT_LIVE_ENABLED
         value: '0'
+      - key: DATASETFIT_CLIENT_IP_SOURCE
+        value: render-cloudflare
