@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-12-30T21:43:26.174486+00:00",
+  "url": "https://datasetfit-live.onrender.com",
+  "commit": "8df8ddd3dde056b9d80ff021dea248c850a521b2",
+  "checks": {
+    "created": 202,
+    "cookie_secure": true,
+    "cookie_httponly": true,
+    "fixture_status": "completed",
+    "model_calls": 0,
+    "mcp_calls": 0,
+    "json": {
+      "owner": 200,
+      "independent_client": 404
+    },
+    "/report": {
+      "owner": 200,
+      "independent_client": 404
+    },
+    "/loader": {
+      "owner": 200,
+      "independent_client": 404
+    },
+    "public_iris": 200,
+    "paused_live_rejection": 409
+  },
+  "run_id": "bdc9e90ab5f44b31b0823cb32da1cb9c",
+  "session_values_withheld": true
+}

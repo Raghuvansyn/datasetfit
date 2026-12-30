@@ -244,6 +244,13 @@ def _run_failure(run: dict, message: str, code: str | None = None):
     event(run, "run", message, status="error")
 
 
+def _model_failure(run: dict, error: ModelServiceError):
+    _run_failure(run, error.public_message, error.code)
+    status = error.provider_status
+    run["provider_status"] = status if type(status) is int and 100 <= status <= 599 else None
+    run["retryable"] = error.retryable if type(error.retryable) is bool else False
+
+
 def _single_group_leaf(error: Exception) -> BaseException | None:
     """Inspect at most 32 exception nodes and eight nested group levels.
 
@@ -299,7 +306,7 @@ async def execute_run(run: dict, request: dict, runtime: HostedRuntime | None = 
     except TimeoutError:
         _run_failure(run, "The four-minute run budget was reached. Partial observations are retained.")
     except ModelServiceError as error:
-        _run_failure(run, error.public_message, error.code)
+        _model_failure(run, error)
     except HostedError:
         _run_failure(run, HOSTED_STORAGE_ERROR, "hosted_storage_unavailable")
     except asyncio.CancelledError:
@@ -312,7 +319,7 @@ async def execute_run(run: dict, request: dict, runtime: HostedRuntime | None = 
     except Exception as error:
         leaf = _single_group_leaf(error)
         if isinstance(leaf, ModelServiceError):
-            _run_failure(run, leaf.public_message, leaf.code)
+            _model_failure(run, leaf)
         elif isinstance(leaf, ValueError) and str(leaf) in _CURATED_VALUE_ERRORS:
             _run_failure(run, str(leaf))
         else:

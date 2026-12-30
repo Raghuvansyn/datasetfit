@@ -1,13 +1,28 @@
 # Validation record
 
-## Current hosted-runtime checkpoint
+## Public hosted acceptance — December 31, 2026 IST
 
-- **162 backend tests pass on Python 3.11 and 3.13:** 9 engine tests plus 153 discovered tests. **25 frontend behavior tests**, JavaScript syntax checks, and static-export regressions also pass.
-- Offline hosted checks cover session-cookie ownership of run JSON/reports/loaders, same-origin request admission, atomic daily/concurrent limits, retention and interrupted runs, public-evidence access, fail-closed storage behavior, and the live-pause switch. Frontend checks cover hosted notices, cold-start health retry, session-link boundaries, and 429/503 handling without automatic job resubmission.
-- Gemini **3.5 Flash Lite** text and function-call/result round trips succeeded. A subsequent bounded API audit verified Exa execution and inspected 150 Iris rows. Its question interpretation was malformed, so relevance stayed unknown; this does not establish complete suitability or consistent multi-service execution. Earlier attempts failed before completing the workflow.
-- The Render Free configuration/form is prepared with live admission paused. **No Render service has been deployed.** The published Sites application remains a static captured-audit and fixed-sample viewer.
+The [live Render application](https://datasetfit-live.onrender.com) completed a fresh browser-submitted public-data question on commit `32f2d2aaece176ec321db67387b729e73fef35da`, using Gemini 3.5 Flash Lite through the API planner and Produck's hosted MCP router. The visitor supplied no credentials. [Acceptance record](evidence/hosted-acceptance.json).
 
-The historical Codex-backed live runs below remain valid evidence for that planner path. They do not validate the new hosted model path. Free-host filesystem resets may erase runs and daily counters; deployed ownership, capacity handling, provider execution, and restart behavior remain acceptance work. See [hosted deployment status and acceptance checks](HOSTED_DEPLOYMENT.md). Local test passes are not a claim that a new GitHub commit or deployment has passed CI.
+Run `df0f892528914e9dab77cc6eef849cf2` asked whether Palmer penguin bill length and body mass can be compared across species, with missing measurements checked first. The agent recorded its question interpretation before discovery, verified one Exa HTTP 200 and two Firecrawl HTTP 200 execution receipts, and inspected **200 rows/eight columns**. All three explicit fields were present. Each numeric measurement had **199 finite values out of 200**, so the run completed while candidate fit remained **partial**. Blank-cell checks count blank strings; nonblank `NA` markers are caught by numeric checks. Model prose about total source size is not an independently validated dataset total.
+
+Measured usage was **8 model requests, 8 MCP calls, and 1 sample fetch**, with **75,477 input + 763 output = 76,240 tokens** reported by the provider. Monetary cost and Produck credit consumption remain unknown. [Downloaded report](evidence/hosted-penguins-report.md) · [Downloaded loader](evidence/hosted-penguins-loader.py).
+
+A [separate execution of the downloaded loader](evidence/hosted-loader-verification.json) re-fetched the public source, returned 200 rows/eight columns, matched the displayed first row, preserved the fourth row's `NA` markers, and reproduced both 199/200 finite counts. It used no model or MCP calls. This confirms the same bounded sample, not whole-dataset validity. An independent HTTP client received **404** for this fresh run's JSON, report, and loader.
+
+The first browser attempt, `bc5e1fa45f454ccd81c8988f806642a3`, failed with `model_unavailable` after one model request and before any MCP call. The deployed version did not record a safe provider HTTP status. Its [failure report](evidence/hosted-penguins-failed-attempt.md) remains alongside the successful later attempt. A later bounded model-5xx retry implementation and its offline tests must not be attributed to the earlier success.
+
+Earlier deployed [session checks](evidence/hosted-session-verification.json), on commit `8df8ddd3dde056b9d80ff021dea248c850a521b2`, used a fixture without provider calls: the owning client accessed JSON/report/loader, an independent client received 404, the public Iris capture remained accessible, and paused live admission returned 409. The session cookie had Secure and HttpOnly attributes. The successful live UI was reviewed at 1280 pixels with document width 1280 and at 390 pixels with document width 390. Both artifact download controls worked. These are browser viewport checks, not physical-device testing.
+
+## Current offline and deployment scope
+
+- **172 backend tests pass locally on Python 3.11 and 3.13:** 9 engine plus 163 discovered tests. **25 frontend behavior tests**, JavaScript syntax, and static-export regressions also pass.
+- CI for the accepted deployment commit `32f2d2aaece176ec321db67387b729e73fef35da` passed **165 backend tests**. The seven additional local regressions belong to subsequent retry/error-handling work; consult [GitHub Actions](https://github.com/Raghuvansyn/datasetfit/actions/workflows/tests.yml) for newer commit results.
+- Offline hosted checks cover run/download ownership, same-origin admission, atomic daily/concurrent limits, retention and interrupted runs, public captures, fail-closed storage, and the live-pause switch. UI tests cover hosted notices, health-only cold-start retry, session boundaries, and 429/503 handling without automatic job resubmission.
+- The free live service has a four-minute, eight-model-request, twelve-MCP-call budget per audit; limits are 3 accepted attempts/session/day, 5/IP/day, 20 globally/day, and one active audit. Access lasts at most 24 hours. Free-host resets can erase runs, sessions, and counters; quotas are not durable across resets. Cold starts can exceed 50 seconds.
+- The [Sites fallback](https://datasetfit-research-lab.snappybunch128.chatgpt.site) remains a static captured-audit and fixed-sample viewer. Published Sites version 3 exposes **Open live app** and **Run fresh audit** links to Render; the static export itself runs no fresh question.
+
+See [hosted deployment and acceptance scope](HOSTED_DEPLOYMENT.md). One successful fresh question establishes this observed path, not broad reliability or complete dataset suitability. Historical local Codex results below describe their own executions and are separate from hosted API evidence.
 
 ## Earlier baseline (historical)
 
@@ -77,12 +92,11 @@ The bike-demand recheck, Gapminder daily-limit, and Delhi Markdown reports were 
 
 ## Still unverified
 
-- Complete hosted-model acceptance, including valid question interpretation, public execution, and service availability (local Codex evidence is separate).
-- Reproducibility across a wider variety of unfamiliar questions. Autonomous sample inspection succeeded for two dataset families; the third live research attempt encountered a download failure, and later local inspection did not establish its requested geography or period.
-- Full-dataset coverage and source licensing/provenance beyond the observed evidence.
-- Physical iOS/Android devices, deployed authentication, persistent storage, and concurrent multi-user behavior.
+- Reliability across a wider variety of unfamiliar questions and provider outages. The hosted penguins success does not erase its failed first attempt or earlier API interpretation failures.
+- Full-dataset coverage, uniqueness of individuals, source licensing/provenance, units, semantic equivalence, and causal validity beyond the observed bounded evidence.
+- Physical iOS/Android devices, sustained concurrent multi-user load, and long-duration operation across free-host resets. Session isolation has a deployed HTTP check; persistent storage is deliberately not provided by this free deployment.
 
-The current prototype is useful for reviewing the workflow and deterministic validator. Synthetic fixtures must not be presented as live research or hackathon integration evidence.
+Synthetic fixtures are interface/validator tests, not live integration evidence. Historical counts in the sections below describe those checkpoints and are superseded by the current counts above.
 
 ## Form clarity and fresh-audit flow
 
@@ -113,4 +127,4 @@ One new live question was frozen before discovery: compare sepal length and widt
 
 The live run used seven planner invocations, seven MCP calls, and one sample fetch. Reported subtotals were **78,031 input and 1,052 output tokens**; complete totals, monetary cost, and Produck credit consumption remain unknown. A [separate execution of the exported loader](evidence/iris-loader-verification.json) reproduced the saved preview and original brief, returning 150 rows and 50 observations per species. That loader check used no model or MCP calls. [Frozen brief](evidence/iris-reverification-brief.json) · [Report](evidence/iris-reverification-report.md).
 
-The public build remains a fixed synthetic demonstration and captured-evidence viewer, not a live online agent. Its visible unavailable-live control is an intentional limitation, not an intermittent UI failure. Public replay evidence cannot substitute for a new live execution when assessing that requirement.
+At that checkpoint, the Sites build was solely a fixed synthetic demonstration and captured-evidence viewer. It remains the static fallback; the newer Render service and its fresh public browser acceptance are documented at the top. Captured replay evidence is never substituted for a new live execution.

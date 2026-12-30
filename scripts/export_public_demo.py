@@ -6,12 +6,14 @@ import argparse
 import asyncio
 from datetime import datetime, timezone
 import hashlib
+import html
 import json
 from pathlib import Path
 import re
 import shutil
 import sys
 import tempfile
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -81,7 +83,7 @@ def check_output(output: Path, source_root: Path) -> None:
         raise ValueError("Refusing to overwrite a directory that is not an intact DatasetFit export.")
 
 
-def export_public_demo(output: Path, source_root: Path = ROOT) -> dict:
+def export_public_demo(output: Path, source_root: Path = ROOT, live_url: str | None = None) -> dict:
     output, source_root = Path(output).absolute(), Path(source_root).resolve()
     check_output(output, source_root)
     runs = []
@@ -104,6 +106,16 @@ def export_public_demo(output: Path, source_root: Path = ROOT) -> dict:
     if len(script.findall(index)) != 1 or 'name="datasetfit-mode"' in index:
         raise ValueError("Expected one app script and an unmodified source index.")
     index = script.sub('<meta name="datasetfit-mode" content="public-demo">\n  ' + r'\1', index, count=1)
+    if live_url:
+        parsed = urlsplit(live_url)
+        if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
+                or parsed.query or any(char.isspace() for char in live_url)):
+            raise ValueError("The live app link must be a credential-free HTTPS URL.")
+        safe_url = html.escape(live_url, quote=True)
+        index = index.replace('<strong>Public judge demo</strong>',
+            '<strong>DatasetFit live app and captured evidence</strong><p><a class="button primary" href="' + safe_url + '">Open live app — ask your own question</a></p>')
+        index = index.replace('<div class="form-footer">', '<div class="form-footer"><a class="button primary" href="' + safe_url + '#workspace">Run a fresh audit</a>', 1)
+        index = index.replace('id="run-button" type="submit" disabled', 'id="run-button" type="submit" disabled hidden')
     files["index.html"] = index.encode()
     for name in ("app.js", "styles.css"):
         files["static/" + name] = read_public_file(source_root / "static" / name)
@@ -132,6 +144,7 @@ def export_public_demo(output: Path, source_root: Path = ROOT) -> dict:
     manifest = {
         "exporter": EXPORTER, "schema_version": 1, "mode": "public-demo",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "live_app_url": live_url,
         "sample_run_id": SAMPLE_RUN_ID, "captured_run_ids": list(CAPTURED_RUN_IDS),
         "runs": manifest_runs,
         "safety": {"credentials_required": False, "credentials_embedded": False,
@@ -174,9 +187,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT,
                         help="Export directory (default: workspace work/datasetfit-public-site/dist).")
+    parser.add_argument("--live-url", help="Optional HTTPS live app link; the exported evidence viewer stays static.")
     args = parser.parse_args()
     try:
-        manifest = export_public_demo(args.output)
+        manifest = export_public_demo(args.output, live_url=args.live_url)
     except (OSError, ValueError) as error:
         parser.exit(1, "Export failed: " + str(error) + "\n")
     print(f"Exported {len(manifest['runs'])} public-demo runs to {args.output}")

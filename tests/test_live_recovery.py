@@ -96,7 +96,10 @@ class OfflineLiveRecoveryTests(unittest.TestCase):
             if len(captured) == 1:
                 self.assertEqual(tools, [])
                 self.assertEqual(client.call_tool.await_count, 0)
-            return next(response_iterator)
+            response = next(response_iterator)
+            if isinstance(response, BaseException):
+                raise response
+            return response
 
         addresses = [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("93.184.216.34", 443))]
         def resolve(host, *args, **kwargs):
@@ -121,9 +124,29 @@ class OfflineLiveRecoveryTests(unittest.TestCase):
         self.assertLessEqual(model.await_count, gateway.MAX_MODEL_STEPS + 1)  # Separate interpretation call.
         self.assertLessEqual(client.call_tool.await_count, gateway.MAX_MCP_CALLS if budget is None else budget)
         self.assertEqual(run["analysis_contract"]["source"], "model_inferred")
-        interpreted_brief = json.loads(captured[1]["messages"][1]["content"])
+        first_research = next(item for item in captured if item["tools"])
+        interpreted_brief = json.loads(first_research["messages"][1]["content"])
         self.assertEqual(interpreted_brief["analysis_contract"], run["analysis_contract"])
         return run, client, fetch, captured
+
+    def test_contract_retry_shortens_research_and_preserves_final_within_eight_requests(self):
+        error = gateway.ModelServiceError("model_unavailable", "Safe transient failure", retryable=True, provider_status=503)
+        responses = [error, model_message(CONTRACT), discovery(), execute(EXA),
+                     discovery(), discovery(), discovery(), model_message(FINAL)]
+        transport = [metadata(EXA), metadata(EXA), receipt(EXA, 200), metadata(EXA), metadata(EXA), metadata(EXA)]
+        with patch.object(gateway.asyncio, "sleep", new=AsyncMock()) as sleep:
+            run, client, fetch, captured = self.exercise(responses, transport)
+        self.assertEqual(run["usage"]["model_calls"], 8)
+        self.assertEqual(run["usage"]["model_retries"], 1)
+        self.assertEqual(len(captured), 8)
+        self.assertTrue(captured[-1]["json_mode"])
+        self.assertEqual(captured[-1]["tools"], [])
+        self.assertIn("final planning round", captured[-1]["messages"][-1]["content"])
+        self.assertIn("5 tool-capable turns", captured[2]["messages"][-1]["content"])
+        self.assertIsNone(run["usage"]["total_tokens"])
+        self.assertEqual(run["usage"]["mcp_calls"], 6)
+        self.assertEqual(run["status"], "completed")
+        sleep.assert_awaited_once_with(1)
 
     def test_json_mode_is_used_for_contract_and_tool_free_final_round_only(self):
         responses = [model_message(CONTRACT), discovery(), execute(EXA), model_message(FINAL)]

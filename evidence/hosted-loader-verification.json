@@ -1,0 +1,21 @@
+{
+  "checked_at_utc": "2026-12-30T21:54:45.110443+00:00",
+  "downloaded_from_public_UI": true,
+  "source": "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv",
+  "row_count": 200,
+  "column_count": 8,
+  "first_row_matches_displayed_preview": true,
+  "fourth_row_NA_markers_preserved": true,
+  "finite_numeric_counts": {
+    "bill_length_mm": 199,
+    "body_mass_g": 199
+  },
+  "unauthenticated_fresh_run_status": {
+    "json": 404,
+    "/report": 404,
+    "/loader": 404
+  },
+  "model_calls": 0,
+  "mcp_calls": 0,
+  "scope": "Re-fetched and inspected the same bounded 200-row public sample, not a full-dataset validation."
+}

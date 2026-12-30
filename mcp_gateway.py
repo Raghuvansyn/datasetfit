@@ -19,6 +19,7 @@ from route_policy import RoutePolicyError, canonical_call, parse_call, route_fro
 
 MCP_URL = "https://agentic.tryproduck.com/mcp"
 MAX_MODEL_STEPS = 7  # Research rounds; one separate, tool-free brief interpretation precedes them.
+MAX_MODEL_REQUESTS = 8  # Includes failed attempts and the one permitted transient retry.
 MAX_MCP_CALLS = 12
 MAX_TOOL_RESPONSE_CHARS = 22_000
 MAX_MODEL_RESPONSE_BYTES = 524_288
@@ -183,6 +184,37 @@ def record_usage(run: dict, response: dict) -> None:
         run["usage"]["token_usage_source"] = "partial_provider_reports" if any("known_" + name in run["usage"] for name in fields.values()) else "not_reported"
 
 
+async def counted_model_request(run: dict, config: dict, messages: list, tools: list,
+                                *, reserve_final: bool = False) -> dict:
+    """Count every attempt; one API 5xx retry may use only unreserved budget."""
+    usage = run["usage"]
+    retry_attempt = False
+    while True:
+        if usage["model_calls"] + 1 + int(reserve_final) > MAX_MODEL_REQUESTS:
+            raise ModelServiceError("model_budget_exhausted", "The model request budget was reached. No additional model request was sent.")
+        usage["model_calls"] += 1
+        if retry_attempt:
+            usage["model_retries"] = usage.get("model_retries", 0) + 1
+        try:
+            response = await request_model(config, messages, tools)
+        except (Exception, asyncio.CancelledError) as error:
+            # A failed attempt may have consumed tokens without reporting them.
+            record_usage(run, {})
+            transient = (config.get("model_backend", "api") == "api"
+                         and isinstance(error, ModelServiceError) and error.retryable is True
+                         and type(error.provider_status) is int and 500 <= error.provider_status <= 599)
+            room = usage["model_calls"] + 1 + int(reserve_final) <= MAX_MODEL_REQUESTS
+            if not transient or usage.get("model_retries", 0) >= 1 or not room:
+                raise
+            event(run, "plan", "The model service returned a temporary server error. One retry will use the existing audit request budget after a one-second pause.",
+                  provider="Configured model", tool="model/retry", status="partial")
+            await asyncio.sleep(1)
+            retry_attempt = True
+            continue
+        record_usage(run, response)
+        return response
+
+
 CONTRACT_SYSTEM = """Interpret the user's research question BEFORE looking for datasets.
 Do not use any tools or invent results. Return only a JSON object with:
 {"fields":[{"concept":"short required concept", "columns":["plausible_header", "common_alias"], "kind":"number|text|date|any"}], "time_grain":"day|month|year|unspecified", "date_columns":["date"], "geography_columns":["country"], "notes":["unresolved unit, join, granularity, or mapping assumption"]}.
@@ -194,15 +226,9 @@ Infer ONLY requirements warranted by the user's question. The header aliases are
 
 async def prepare_contract(run: dict, request: dict, config: dict) -> None:
     started = time.monotonic()
-    run["usage"]["model_calls"] += 1
-    try:
-        response = await request_model({**config, "model_json_mode": True}, [
-            {"role": "system", "content": CONTRACT_SYSTEM},
-            {"role": "user", "content": json.dumps(request)}], [])
-    except (Exception, asyncio.CancelledError):
-        record_usage(run, {})
-        raise
-    record_usage(run, response)
+    response = await counted_model_request(run, {**config, "model_json_mode": True}, [
+        {"role": "system", "content": CONTRACT_SYSTEM},
+        {"role": "user", "content": json.dumps(request)}], [], reserve_final=True)
     try:
         message = response.get("choices", [{}])[0].get("message", {})
         if message.get("tool_calls"):
@@ -289,10 +315,11 @@ def acceptable_code(code: object) -> bool:
     return not re.search(r"\b(?:eval|require|import|fetch|XMLHttpRequest|process|Deno|Bun)\b|__proto__|constructor\s*\[", code)
 
 
-def planning_guidance(step: int, mcp_calls: int, verified_providers: set[str]) -> str:
-    tool_turns = MAX_MODEL_STEPS - step - 1
+def planning_guidance(step: int, mcp_calls: int, verified_providers: set[str], model_calls: int | None = None) -> str:
+    rounds = min(MAX_MODEL_STEPS - step, MAX_MODEL_REQUESTS - model_calls) if model_calls is not None else MAX_MODEL_STEPS - step
+    tool_turns = rounds - 1
     text = (
-        f"Research round {step + 1} of {MAX_MODEL_STEPS}; {MAX_MODEL_STEPS - step - 1} planning rounds remain after this response, including the tool-free final round. "
+        f"Research round {step + 1} of {MAX_MODEL_STEPS}; {rounds - 1} planning rounds remain after this response, including the tool-free final round. "
         f"There are {tool_turns} tool-capable turns including this one. "
         f"Remaining MCP calls: {MAX_MCP_CALLS - mcp_calls}; a new route needs one independent metadata lookup plus execution. "
         f"Verified providers so far: {', '.join(sorted(verified_providers)) or 'none'}. "
@@ -370,20 +397,15 @@ async def live_run(run: dict, request: dict) -> None:
         run["service_receipts"] = []
         final = None
         for step in range(MAX_MODEL_STEPS):
-            final_round = step == MAX_MODEL_STEPS - 1
+            final_round = step == MAX_MODEL_STEPS - 1 or MAX_MODEL_REQUESTS - run["usage"]["model_calls"] <= 1
             if final_round:
                 messages.append({"role": "user", "content": "This is the final planning round. Do not propose another tool call. Return the final findings JSON using only established evidence; explicitly state any missing verification or unavailable sources."})
             else:
-                messages.append({"role": "user", "content": planning_guidance(step, run["usage"]["mcp_calls"], verified_providers)})
+                messages.append({"role": "user", "content": planning_guidance(step, run["usage"]["mcp_calls"], verified_providers, run["usage"]["model_calls"])})
             started = time.monotonic()
-            run["usage"]["model_calls"] += 1
-            try:
-                response = await request_model({**config, "model_json_mode": True} if final_round else config,
-                                               messages, [] if final_round else list(tool_defs.values()))
-            except (Exception, asyncio.CancelledError):
-                record_usage(run, {})
-                raise
-            record_usage(run, response)
+            response = await counted_model_request(run, {**config, "model_json_mode": True} if final_round else config,
+                                                   messages, [] if final_round else list(tool_defs.values()),
+                                                   reserve_final=not final_round)
             event(run, "plan", "Model response received; usage recorded when reported.", provider="Local Codex planner" if config.get("model_backend") == "codex" else "Configured model", duration_ms=(time.monotonic() - started) * 1000)
             message = response.get("choices", [{}])[0].get("message", {})
             calls = message.get("tool_calls") or []

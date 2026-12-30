@@ -42,6 +42,80 @@ class Response:
 
 
 class ModelApiTests(unittest.TestCase):
+    def test_transient_retry_is_counted_once_and_failed_usage_stays_unknown(self):
+        async def scenario():
+            run = new_run({"question": "Synthetic public research", "mode": "live"})
+            failure = gateway.ModelServiceError("model_unavailable", "PRIVATE_DIAGNOSTIC", retryable=True, provider_status=503)
+            success = {"choices": [{"message": {"content": "{}"}}],
+                       "usage": {"prompt_tokens": 10, "completion_tokens": 2, "total_tokens": 12}}
+            model = AsyncMock(side_effect=[failure, success, failure])
+            with patch.object(gateway, "request_model", new=model), patch.object(gateway.asyncio, "sleep", new=AsyncMock()) as sleep:
+                result = await gateway.counted_model_request(run, CONFIG, [], [], reserve_final=True)
+                self.assertIs(result, success)
+                self.assertEqual(run["usage"]["model_calls"], 2)
+                self.assertEqual(run["usage"]["model_retries"], 1)
+                self.assertIsNone(run["usage"]["total_tokens"])
+                self.assertEqual(run["usage"]["known_total_tokens"], 12)
+                self.assertFalse(run["usage"]["token_usage_complete"])
+                with self.assertRaises(gateway.ModelServiceError):
+                    await gateway.counted_model_request(run, CONFIG, [], [])
+                self.assertEqual(model.await_count, 3)
+                self.assertEqual(run["usage"]["model_calls"], 3)
+                sleep.assert_awaited_once_with(1)
+                self.assertEqual(len(run["events"]), 1)
+                self.assertEqual(run["events"][0]["tool"], "model/retry")
+                self.assertNotIn("PRIVATE_DIAGNOSTIC", json.dumps(run))
+        asyncio.run(scenario())
+
+    def test_rate_auth_network_and_non_retryable_failures_are_never_retried(self):
+        async def scenario():
+            for status, retryable in ((429, True), (401, False), (403, True), (404, True), (None, True), (503, False)):
+                with self.subTest(status=status, retryable=retryable):
+                    run = new_run({"question": "Synthetic public research", "mode": "live"})
+                    error = gateway.ModelServiceError("synthetic", "Safe test failure", retryable=retryable, provider_status=status)
+                    model = AsyncMock(side_effect=error)
+                    with patch.object(gateway, "request_model", new=model), patch.object(gateway.asyncio, "sleep", new=AsyncMock()) as sleep:
+                        with self.assertRaises(gateway.ModelServiceError):
+                            await gateway.counted_model_request(run, CONFIG, [], [])
+                    model.assert_awaited_once()
+                    sleep.assert_not_awaited()
+                    self.assertEqual(run["usage"]["model_calls"], 1)
+                    self.assertEqual(run["usage"].get("model_retries", 0), 0)
+                    self.assertIsNone(run["usage"]["total_tokens"])
+        asyncio.run(scenario())
+
+    def test_retry_never_spends_reserved_final_slot_or_exceeds_total_cap(self):
+        async def scenario():
+            run = new_run({"question": "Synthetic public research", "mode": "live"})
+            run["usage"]["model_calls"] = gateway.MAX_MODEL_REQUESTS - 2
+            error = gateway.ModelServiceError("model_unavailable", "Safe test failure", retryable=True, provider_status=502)
+            success = {"choices": [{"message": {"content": "{}"}}]}
+            model = AsyncMock(side_effect=[error, success])
+            with patch.object(gateway, "request_model", new=model), patch.object(gateway.asyncio, "sleep", new=AsyncMock()) as sleep:
+                with self.assertRaises(gateway.ModelServiceError):
+                    await gateway.counted_model_request(run, CONFIG, [], [], reserve_final=True)
+                self.assertEqual(run["usage"]["model_calls"], gateway.MAX_MODEL_REQUESTS - 1)
+                sleep.assert_not_awaited()
+                await gateway.counted_model_request(run, {**CONFIG, "model_json_mode": True}, [], [])
+                with self.assertRaises(gateway.ModelServiceError) as caught:
+                    await gateway.counted_model_request(run, CONFIG, [], [])
+                self.assertEqual(caught.exception.code, "model_budget_exhausted")
+                self.assertEqual(run["usage"]["model_calls"], gateway.MAX_MODEL_REQUESTS)
+                self.assertEqual(model.await_count, 2)
+        asyncio.run(scenario())
+
+    def test_cancellation_and_codex_errors_do_not_trigger_api_retry(self):
+        async def scenario():
+            for backend, error in (("api", asyncio.CancelledError()), ("codex", gateway.ModelServiceError("model_unavailable", "Safe test failure", retryable=True, provider_status=503))):
+                run = new_run({"question": "Synthetic public research", "mode": "live"})
+                with patch.object(gateway, "request_model", new=AsyncMock(side_effect=error)) as model, patch.object(gateway.asyncio, "sleep", new=AsyncMock()) as sleep:
+                    with self.assertRaises(type(error)):
+                        await gateway.counted_model_request(run, {**CONFIG, "model_backend": backend}, [], [])
+                    model.assert_awaited_once()
+                    sleep.assert_not_awaited()
+                    self.assertIsNone(run["usage"]["total_tokens"])
+        asyncio.run(scenario())
+
     def test_structured_execute_adapter_keeps_router_docs_and_uses_strict_json_parser(self):
         original = {"type": "function", "function": {"name": "execute", "description": "ORIGINAL_ROUTER_REFERENCE",
                     "parameters": {"type": "object", "properties": {"code": {"type": "string"}}}}}

@@ -312,13 +312,18 @@ class HostedApiTests(unittest.TestCase):
         safe = "The model service reached its rate or quota limit. Please try again later."
 
         async def rate_limited(run, request):
-            raise ModelServiceError("model_rate_limited", safe, retryable=True, provider_status=429)
+            raise ModelServiceError("model_rate_limited", safe, retryable=True, provider_status=429) from RuntimeError("PRIVATE_DIRECT_CAUSE_SENTINEL")
 
         with patch("app.live_run", side_effect=rate_limited), self.client() as client:
             response = client.post("/api/runs", json=BRIEF)
             run = completed(client, response.json()["id"])
             self.assertEqual(run["error"], safe)
             self.assertEqual(run["error_code"], "model_rate_limited")
+            self.assertEqual(run["provider_status"], 429)
+            self.assertIs(run["retryable"], True)
+            report = client.get("/api/runs/" + run["id"] + "/report")
+            self.assertIn(safe, report.text)
+            self.assertNotIn("PRIVATE_", json.dumps(run) + report.text)
 
     def test_failed_final_save_preserves_curated_provider_error(self):
         safe = "The model service could not be reached."
@@ -336,12 +341,12 @@ class HostedApiTests(unittest.TestCase):
         self.assertEqual(run["status"], "failed")
 
     def test_nested_model_failures_preserve_safe_quota_and_auth_messages_in_report(self):
-        cases = [("model_rate_limited", "The model service reached its rate or quota limit. Please try again later."),
-                 ("model_auth_failed", "The model service could not authenticate this server. The operator needs to check its configuration.")]
+        cases = [("model_rate_limited", "The model service reached its rate or quota limit. Please try again later.", 429, True),
+                 ("model_auth_failed", "The model service could not authenticate this server. The operator needs to check its configuration.", 401, False)]
         with self.client() as client:
-            for code, message in cases:
+            for code, message, status, retryable in cases:
                 with self.subTest(code=code):
-                    leaf = ModelServiceError(code, message)
+                    leaf = ModelServiceError(code, message, provider_status=status, retryable=retryable)
                     leaf.__cause__ = RuntimeError("PRIVATE_GROUP_CAUSE_SENTINEL")
                     failure = ExceptionGroup("PRIVATE_OUTER_GROUP_SENTINEL", [
                         ExceptionGroup("PRIVATE_INNER_GROUP_SENTINEL", [leaf])])
@@ -355,11 +360,54 @@ class HostedApiTests(unittest.TestCase):
                         run = completed(client, response.json()["id"])
                         self.assertEqual(run["error"], message)
                         self.assertEqual(run["error_code"], code)
+                        self.assertEqual(run["provider_status"], status)
+                        self.assertIs(run["retryable"], retryable)
                         self.assertEqual(run["status"], "failed")
                         report = client.get("/api/runs/" + run["id"] + "/report")
                         self.assertEqual(report.status_code, 200)
                         self.assertIn(message, report.text)
                         self.assertNotIn("PRIVATE_", json.dumps(run) + report.text)
+
+    def test_model_unavailable_retains_http_status_without_exporting_raw_details(self):
+        message = "The configured model is currently unavailable."
+        with self.client() as client:
+            for grouped, status, retryable in ((False, 503, True), (True, 404, False)):
+                with self.subTest(grouped=grouped):
+                    leaf = ModelServiceError("model_unavailable", message, provider_status=status, retryable=retryable)
+                    leaf.provider_body = "PRIVATE_BODY_SENTINEL"
+                    leaf.provider_url = "https://example.org/PRIVATE_URL_SENTINEL"
+                    failure = ExceptionGroup("PRIVATE_GROUP_SENTINEL", [leaf]) if grouped else leaf
+
+                    async def model_failure(run, request):
+                        raise failure
+
+                    with patch("app.live_run", side_effect=model_failure):
+                        response = client.post("/api/runs", json=BRIEF)
+                        run = completed(client, response.json()["id"])
+                        self.assertEqual(run["provider_status"], status)
+                        self.assertIs(run["retryable"], retryable)
+                        report = client.get("/api/runs/" + run["id"] + "/report")
+                        self.assertIn(message, report.text)
+                        self.assertNotIn("PRIVATE_", json.dumps(run) + report.text)
+
+    def test_invalid_model_diagnostic_types_are_not_serialized(self):
+        message = "The configured model is currently unavailable."
+        for status in (None, True, 99, 600, 503.0, "PRIVATE_STATUS_SENTINEL"):
+            for grouped in (False, True):
+                with self.subTest(status=status, grouped=grouped):
+                    leaf = ModelServiceError("model_unavailable", message, provider_status=status,
+                                             retryable="PRIVATE_RETRY_SENTINEL")
+                    failure = ExceptionGroup("PRIVATE_GROUP_SENTINEL", [leaf]) if grouped else leaf
+
+                    async def model_failure(run, request):
+                        raise failure
+
+                    run = new_run(BRIEF)
+                    with patch("app.live_run", side_effect=model_failure):
+                        asyncio.run(service.execute_run(run, BRIEF))
+                    self.assertIsNone(run["provider_status"])
+                    self.assertIs(run["retryable"], False)
+                    self.assertNotIn("PRIVATE_", json.dumps(run))
 
     def test_nested_single_curated_value_error_keeps_its_public_message(self):
         message = "Research did not finish within the bounded model-step budget."

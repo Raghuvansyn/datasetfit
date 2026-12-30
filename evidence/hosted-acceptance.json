@@ -1,0 +1,161 @@
+{
+  "url": "https://datasetfit-live.onrender.com",
+  "commit": "32f2d2aaece176ec321db67387b729e73fef35da",
+  "model": "gemini-3.5-flash-lite",
+  "public_browser_form": true,
+  "credentials_supplied_by_visitor": false,
+  "attempts": [
+    {
+      "id": "bc5e1fa45f454ccd81c8988f806642a3",
+      "status": "failed",
+      "first_event_at_utc": "2026-12-30T21:47:08.875955+00:00",
+      "error": "model_unavailable",
+      "provider_status": "not recorded by this deployed version",
+      "model_calls": 1,
+      "mcp_calls": 0,
+      "report": "hosted-penguins-failed-attempt.md"
+    },
+    {
+      "id": "df0f892528914e9dab77cc6eef849cf2",
+      "status": "completed",
+      "first_event_at_utc": "2026-12-30T21:51:54.882047+00:00",
+      "sample_inspected_at_utc": "2026-12-30T21:52:42.886381+00:00",
+      "report": "hosted-penguins-report.md",
+      "loader": "hosted-penguins-loader.py",
+      "request": {
+        "question": "Can I compare bill length and body mass across Palmer penguin species using one row per penguin, while checking missing measurements before analysis?",
+        "region": "",
+        "start_date": "",
+        "end_date": "",
+        "required_columns": [
+          "species",
+          "bill_length_mm",
+          "body_mass_g"
+        ],
+        "time_grain": "unspecified",
+        "mode": "live"
+      },
+      "analysis_contract": {
+        "source": "model_inferred",
+        "fields": [
+          {
+            "concept": "penguin species",
+            "columns": [
+              "species",
+              "penguin_species",
+              "type"
+            ],
+            "kind": "text"
+          },
+          {
+            "concept": "bill length",
+            "columns": [
+              "bill_length_mm",
+              "bill_length",
+              "culmen_length_mm"
+            ],
+            "kind": "number"
+          },
+          {
+            "concept": "body mass",
+            "columns": [
+              "body_mass_g",
+              "body_mass",
+              "mass_g"
+            ],
+            "kind": "number"
+          }
+        ],
+        "time_grain": "unspecified",
+        "date_columns": [],
+        "geography_columns": [],
+        "notes": [
+          "Requires one row per individual penguin observation.",
+          "Missing measurements must be checked prior to comparative analysis."
+        ]
+      },
+      "service_receipts": [
+        {
+          "route_id": "exa:post:/search",
+          "provider_id": "exa",
+          "http_status": 200,
+          "duration_ms": 1650,
+          "router_succeeded": true,
+          "succeeded": true,
+          "evidence_source": "application_controlled_router_call",
+          "reason": "The fixed application call returned a matching route and a successful HTTP status."
+        },
+        {
+          "route_id": "firecrawl:post:/scrape",
+          "provider_id": "firecrawl",
+          "http_status": 200,
+          "duration_ms": 3497,
+          "router_succeeded": true,
+          "succeeded": true,
+          "evidence_source": "application_controlled_router_call",
+          "reason": "The fixed application call returned a matching route and a successful HTTP status."
+        },
+        {
+          "route_id": "firecrawl:post:/scrape",
+          "provider_id": "firecrawl",
+          "http_status": 200,
+          "duration_ms": 921,
+          "router_succeeded": true,
+          "succeeded": true,
+          "evidence_source": "application_controlled_router_call",
+          "reason": "The fixed application call returned a matching route and a successful HTTP status."
+        }
+      ],
+      "usage": {
+        "input_tokens": 75477,
+        "output_tokens": 763,
+        "total_tokens": 76240,
+        "model_calls": 8,
+        "mcp_calls": 8,
+        "sample_fetches": 1,
+        "cost_usd": null,
+        "token_usage_source": "provider_reported",
+        "produck_credits": null,
+        "token_usage_complete": true,
+        "multi_service_verified": true,
+        "model_backend": "api",
+        "model_call_count_scope": "http_requests",
+        "known_input_tokens": 75477,
+        "known_output_tokens": 763,
+        "known_total_tokens": 76240,
+        "verified_provider_ids": [
+          "exa",
+          "firecrawl"
+        ]
+      },
+      "sample_rows": 200,
+      "sample_columns": 8,
+      "candidate_fit": "partial",
+      "required_fields_found": true,
+      "numeric_checks": {
+        "bill_length_mm": {
+          "finite": 199,
+          "sample_rows": 200
+        },
+        "body_mass_g": {
+          "finite": 199,
+          "sample_rows": 200
+        }
+      },
+      "empty_cell_check_scope": "Blank cells only; nonblank NA markers are detected by numeric checks, not counted as empty strings."
+    }
+  ],
+  "mobile_width": 390,
+  "mobile_document_width": 390,
+  "download_controls": "Report and data loader both downloaded through the public browser UI",
+  "limitations": [
+    "Fresh runs are browser-session private and ephemeral. Downloaded public test evidence is intentionally committed for judging.",
+    "One successful rerun does not guarantee provider availability; the failed first attempt is retained.",
+    "Sample checks do not establish full coverage, uniqueness of individuals, semantic meaning or license clearance.",
+    "Model prose source claims are not independently verified; the 345-observation claim in this report is not a validated total."
+  ],
+  "desktop_width": 1280,
+  "desktop_document_width": 1280,
+  "viewport_restored_after_test": true,
+  "loader_verification": "hosted-loader-verification.json"
+}
