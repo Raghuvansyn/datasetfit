@@ -184,13 +184,18 @@ def record_usage(run: dict, response: dict) -> None:
         run["usage"]["token_usage_source"] = "partial_provider_reports" if any("known_" + name in run["usage"] for name in fields.values()) else "not_reported"
 
 
+def _reserved_model_retry(config: dict, usage: dict) -> int:
+    return int(config.get("model_backend", "api") == "api" and usage.get("model_retries", 0) < 1)
+
+
 async def counted_model_request(run: dict, config: dict, messages: list, tools: list,
                                 *, reserve_final: bool = False) -> dict:
-    """Count every attempt; one API 5xx retry may use only unreserved budget."""
+    """Count every attempt, reserving one API request for the permitted 5xx retry."""
     usage = run["usage"]
     retry_attempt = False
     while True:
-        if usage["model_calls"] + 1 + int(reserve_final) > MAX_MODEL_REQUESTS:
+        reserved_retry = 0 if retry_attempt else _reserved_model_retry(config, usage)
+        if usage["model_calls"] + 1 + int(reserve_final) + reserved_retry > MAX_MODEL_REQUESTS:
             raise ModelServiceError("model_budget_exhausted", "The model request budget was reached. No additional model request was sent.")
         usage["model_calls"] += 1
         if retry_attempt:
@@ -315,8 +320,9 @@ def acceptable_code(code: object) -> bool:
     return not re.search(r"\b(?:eval|require|import|fetch|XMLHttpRequest|process|Deno|Bun)\b|__proto__|constructor\s*\[", code)
 
 
-def planning_guidance(step: int, mcp_calls: int, verified_providers: set[str], model_calls: int | None = None) -> str:
-    rounds = min(MAX_MODEL_STEPS - step, MAX_MODEL_REQUESTS - model_calls) if model_calls is not None else MAX_MODEL_STEPS - step
+def planning_guidance(step: int, mcp_calls: int, verified_providers: set[str], model_calls: int | None = None,
+                      reserved_retry: int = 0) -> str:
+    rounds = min(MAX_MODEL_STEPS - step, MAX_MODEL_REQUESTS - model_calls - reserved_retry) if model_calls is not None else MAX_MODEL_STEPS - step
     tool_turns = rounds - 1
     text = (
         f"Research round {step + 1} of {MAX_MODEL_STEPS}; {rounds - 1} planning rounds remain after this response, including the tool-free final round. "
@@ -324,6 +330,8 @@ def planning_guidance(step: int, mcp_calls: int, verified_providers: set[str], m
         f"Remaining MCP calls: {MAX_MCP_CALLS - mcp_calls}; a new route needs one independent metadata lookup plus execution. "
         f"Verified providers so far: {', '.join(sorted(verified_providers)) or 'none'}. "
     )
+    if reserved_retry:
+        text += "One separate request remains reserved for a temporary model-server-error retry, not additional research. "
     if tool_turns <= 1:
         return text + "This is the last tool-capable turn. Prefer a useful execution on an already discovered permitted route; do not start discovery that needs another planning turn. Otherwise return grounded limitations. Never make a call merely for service counts."
     if verified_providers:
@@ -397,11 +405,12 @@ async def live_run(run: dict, request: dict) -> None:
         run["service_receipts"] = []
         final = None
         for step in range(MAX_MODEL_STEPS):
-            final_round = step == MAX_MODEL_STEPS - 1 or MAX_MODEL_REQUESTS - run["usage"]["model_calls"] <= 1
+            reserved_retry = _reserved_model_retry(config, run["usage"])
+            final_round = step == MAX_MODEL_STEPS - 1 or MAX_MODEL_REQUESTS - run["usage"]["model_calls"] - reserved_retry <= 1
             if final_round:
                 messages.append({"role": "user", "content": "This is the final planning round. Do not propose another tool call. Return the final findings JSON using only established evidence; explicitly state any missing verification or unavailable sources."})
             else:
-                messages.append({"role": "user", "content": planning_guidance(step, run["usage"]["mcp_calls"], verified_providers, run["usage"]["model_calls"])})
+                messages.append({"role": "user", "content": planning_guidance(step, run["usage"]["mcp_calls"], verified_providers, run["usage"]["model_calls"], reserved_retry)})
             started = time.monotonic()
             response = await counted_model_request(run, {**config, "model_json_mode": True} if final_round else config,
                                                    messages, [] if final_round else list(tool_defs.values()),

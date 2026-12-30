@@ -16,8 +16,8 @@ Earlier deployed [session checks](evidence/hosted-session-verification.json), on
 
 ## Current offline and deployment scope
 
-- **172 backend tests pass locally on Python 3.11 and 3.13:** 9 engine plus 163 discovered tests. **25 frontend behavior tests**, JavaScript syntax, and static-export regressions also pass.
-- CI for the accepted deployment commit `32f2d2aaece176ec321db67387b729e73fef35da` passed **165 backend tests**. The seven additional local regressions belong to subsequent retry/error-handling work; consult [GitHub Actions](https://github.com/Raghuvansyn/datasetfit/actions/workflows/tests.yml) for newer commit results.
+- **174 backend tests pass locally on Python 3.11 and 3.13:** 9 engine plus 165 discovered tests. **25 frontend behavior tests**, JavaScript syntax, and static-export regressions also pass.
+- CI for the accepted deployment commit `32f2d2aaece176ec321db67387b729e73fef35da` passed **165 backend tests**. The nine additional local regressions belong to subsequent retry/error-handling work; consult [GitHub Actions](https://github.com/Raghuvansyn/datasetfit/actions/workflows/tests.yml) for newer commit results.
 - Offline hosted checks cover run/download ownership, same-origin admission, atomic daily/concurrent limits, retention and interrupted runs, public captures, fail-closed storage, and the live-pause switch. UI tests cover hosted notices, health-only cold-start retry, session boundaries, and 429/503 handling without automatic job resubmission.
 - The free live service has a four-minute, eight-model-request, twelve-MCP-call budget per audit; limits are 3 accepted attempts/session/day, 5/IP/day, 20 globally/day, and one active audit. Access lasts at most 24 hours. Free-host resets can erase runs, sessions, and counters; quotas are not durable across resets. Cold starts can exceed 50 seconds.
 - The [Sites fallback](https://datasetfit-research-lab.snappybunch128.chatgpt.site) remains a static captured-audit and fixed-sample viewer. Published Sites version 3 exposes **Open live app** and **Run fresh audit** links to Render; the static export itself runs no fresh question.
@@ -128,3 +128,10 @@ One new live question was frozen before discovery: compare sepal length and widt
 The live run used seven planner invocations, seven MCP calls, and one sample fetch. Reported subtotals were **78,031 input and 1,052 output tokens**; complete totals, monetary cost, and Produck credit consumption remain unknown. A [separate execution of the exported loader](evidence/iris-loader-verification.json) reproduced the saved preview and original brief, returning 150 rows and 50 observations per species. That loader check used no model or MCP calls. [Frozen brief](evidence/iris-reverification-brief.json) · [Report](evidence/iris-reverification-report.md).
 
 At that checkpoint, the Sites build was solely a fixed synthetic demonstration and captured-evidence viewer. It remains the static fallback; the newer Render service and its fresh public browser acceptance are documented at the top. Captured replay evidence is never substituted for a new live execution.
+
+
+## Final-response availability regression
+
+The first post-release HTTP audit on commit `450a76613507f871c2b7aff1ae70f05434a0e278` verified Exa and Firecrawl, then received a real model **HTTP 503** on the eighth/final request. It inspected zero rows and failed; it is retained in [raw evidence](evidence/hosted-final-step-503.json) and the [failure report](evidence/hosted-final-step-503-report.md). The failure exposed a budget issue: an unused retry allowance was useless if all request slots had already been consumed.
+
+The corrected scheduler reserves one of the eight requests for recovery. Normal API planning finishes by request seven; an earlier retry permits the final response at request eight. Focused regressions cover a final 503 followed by success with both provider receipts and an inspected sample, earlier retries, and rate/auth failures that must not retry. These mocked tests establish the budget behavior; they do not guarantee provider availability. The final deployed recheck is recorded separately from the earlier browser acceptance.

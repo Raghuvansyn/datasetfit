@@ -157,5 +157,21 @@
   "desktop_width": 1280,
   "desktop_document_width": 1280,
   "viewport_restored_after_test": true,
-  "loader_verification": "hosted-loader-verification.json"
+  "loader_verification": "hosted-loader-verification.json",
+  "subsequent_release_failure": {
+    "commit": "450a76613507f871c2b7aff1ae70f05434a0e278",
+    "run_id": "3f5503abc0bf4dc9a14306190fae4361",
+    "status": "failed",
+    "provider_status": 503,
+    "model_calls": 8,
+    "mcp_calls": 8,
+    "sample_fetches": 0,
+    "verified_providers": [
+      "exa",
+      "firecrawl"
+    ],
+    "run": "hosted-final-step-503.json",
+    "report": "hosted-final-step-503-report.md",
+    "limitation": "The final model call failed after all eight request slots were used; the unused retry allowance had no remaining capacity. No dataset sample or completed outcome is claimed for this run."
+  }
 }

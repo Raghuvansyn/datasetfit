@@ -102,7 +102,7 @@ node --check static/app.js
 node --test tests/test_ui.cjs
 ```
 
-Node is needed for frontend checks. The current local version passed **172 backend tests on both Python 3.11 and 3.13** (9 engine and 163 discovered), **25 frontend behavior tests**, JavaScript syntax, and static-export regressions. The deployed acceptance commit `32f2d2aaece176ec321db67387b729e73fef35da` passed CI with **165 backend tests**; later retry regressions account for the higher local count. Check the [GitHub Actions workflow](https://github.com/Raghuvansyn/datasetfit/actions/workflows/tests.yml) for newer commit results. [Validation record](VALIDATION.md). Offline tests use fixtures and mocks, with no model/provider credits; dependency installation needs internet.
+Node is needed for frontend checks. The current local version passed **174 backend tests on both Python 3.11 and 3.13** (9 engine and 165 discovered), **25 frontend behavior tests**, JavaScript syntax, and static-export regressions. The deployed acceptance commit `32f2d2aaece176ec321db67387b729e73fef35da` passed CI with **165 backend tests**; later retry regressions account for the higher local count. Check the [GitHub Actions workflow](https://github.com/Raghuvansyn/datasetfit/actions/workflows/tests.yml) for newer commit results. [Validation record](VALIDATION.md). Offline tests use fixtures and mocks, with no model/provider credits; dependency installation needs internet.
 
 Model tokens come from reported usage. Missing totals stay unknown; known input/output counts are labeled partial when measurements are incomplete. Costs and Produck credits are not inferred from tokens.
 

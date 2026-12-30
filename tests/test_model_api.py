@@ -94,7 +94,10 @@ class ModelApiTests(unittest.TestCase):
             with patch.object(gateway, "request_model", new=model), patch.object(gateway.asyncio, "sleep", new=AsyncMock()) as sleep:
                 with self.assertRaises(gateway.ModelServiceError):
                     await gateway.counted_model_request(run, CONFIG, [], [], reserve_final=True)
-                self.assertEqual(run["usage"]["model_calls"], gateway.MAX_MODEL_REQUESTS - 1)
+                # With two slots left, non-final research cannot spend the
+                # separately reserved final-response and transient-retry slots.
+                self.assertEqual(run["usage"]["model_calls"], gateway.MAX_MODEL_REQUESTS - 2)
+                model.assert_not_awaited()
                 sleep.assert_not_awaited()
                 await gateway.counted_model_request(run, {**CONFIG, "model_json_mode": True}, [], [])
                 with self.assertRaises(gateway.ModelServiceError) as caught:
@@ -102,6 +105,8 @@ class ModelApiTests(unittest.TestCase):
                 self.assertEqual(caught.exception.code, "model_budget_exhausted")
                 self.assertEqual(run["usage"]["model_calls"], gateway.MAX_MODEL_REQUESTS)
                 self.assertEqual(model.await_count, 2)
+                self.assertEqual(run["usage"]["model_retries"], 1)
+                sleep.assert_awaited_once_with(1)
         asyncio.run(scenario())
 
     def test_cancellation_and_codex_errors_do_not_trigger_api_retry(self):

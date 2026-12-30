@@ -148,6 +148,40 @@ class OfflineLiveRecoveryTests(unittest.TestCase):
         self.assertEqual(run["status"], "completed")
         sleep.assert_awaited_once_with(1)
 
+    def test_final_server_error_uses_reserved_eighth_request_and_preserves_samples(self):
+        error = gateway.ModelServiceError("model_unavailable", "Safe final response failure", retryable=True, provider_status=503)
+        responses = [model_message(CONTRACT), discovery(), execute(EXA), discovery(), execute(FIRECRAWL),
+                     discovery(), error, model_message(FINAL)]
+        transport = [metadata(EXA), metadata(EXA), receipt(EXA, 200), metadata(EXA),
+                     metadata(FIRECRAWL), receipt(FIRECRAWL, 200), metadata(EXA)]
+        with patch.object(gateway.asyncio, "sleep", new=AsyncMock()) as sleep:
+            run, client, fetch, captured = self.exercise(responses, transport)
+        self.assertEqual(run["usage"]["model_calls"], 8)
+        self.assertEqual(run["usage"]["model_retries"], 1)
+        self.assertEqual(len(captured), 8)
+        self.assertEqual([item["tools"] for item in captured[-2:]], [[], []])
+        self.assertTrue(all(item["json_mode"] for item in captured[-2:]))
+        self.assertIn("5 tool-capable turns", captured[1]["messages"][-1]["content"])
+        self.assertIn("reserved for a temporary model-server-error retry", captured[1]["messages"][-1]["content"])
+        self.assertEqual(run["usage"]["verified_provider_ids"], ["exa", "firecrawl"])
+        self.assertEqual(run["usage"]["mcp_calls"], 7)
+        self.assertEqual(run["candidates"][0]["sample_row_count"], 2)
+        self.assertEqual(run["status"], "completed")
+        self.assertIsNone(run["usage"]["total_tokens"])
+        fetch.assert_called_once()
+        sleep.assert_awaited_once_with(1)
+
+    def test_without_server_error_final_response_is_seventh_and_eighth_is_unused(self):
+        responses = [model_message(CONTRACT), discovery(), execute(EXA), discovery(), discovery(),
+                     discovery(), model_message(FINAL)]
+        transport = [metadata(EXA), metadata(EXA), receipt(EXA, 200), metadata(EXA), metadata(EXA), metadata(EXA)]
+        run, _, _, captured = self.exercise(responses, transport)
+        self.assertEqual(run["usage"]["model_calls"], 7)
+        self.assertEqual(run["usage"].get("model_retries", 0), 0)
+        self.assertEqual(len(captured), 7)
+        self.assertEqual(captured[-1]["tools"], [])
+        self.assertTrue(captured[-1]["json_mode"])
+
     def test_json_mode_is_used_for_contract_and_tool_free_final_round_only(self):
         responses = [model_message(CONTRACT), discovery(), execute(EXA), model_message(FINAL)]
         run, client, fetch, captured = self.exercise(responses, [metadata(EXA), metadata(EXA), receipt(EXA, 200)], model_steps=3)
