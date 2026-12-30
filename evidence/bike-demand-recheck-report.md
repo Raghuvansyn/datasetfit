@@ -103,9 +103,15 @@ AI-inferred requirements are hypotheses, not verified semantics. Review mappings
 
 Fit: partial. Sample checks completed against the listed requirements. Meaning, units, complete coverage, and provenance still need review.
 
-Source: https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset
-Data: https://raw.githubusercontent.com/danwild/bike-share-prediction/master/Bike-Sharing-Dataset/day.csv
+Source: [Recorded source](<https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset>)
+Data: [Recorded data download](<https://raw.githubusercontent.com/danwild/bike-share-prediction/master/Bike-Sharing-Dataset/day.csv>)
 Published license statement (not legal clearance): UCI states Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+### Source evidence
+
+- [UCI official dataset description, variable definitions, file inventory and license retrieved through Firecrawl](<https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset>)
+- [Direct day.csv mirror discovered through Exa](<https://raw.githubusercontent.com/danwild/bike-share-prediction/master/Bike-Sharing-Dataset/day.csv>)
+- [Official UCI archive containing day.csv and Readme.txt](<https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip>)
 
 - Published claims [unknown]: UCI attributes the dataset to Hadi Fanaee-T and describes daily and hourly Capital Bikeshare rentals during 2011–2012. Its documentation identifies day.csv and defines dteday as the date, cnt as total rentals including casual and registered users, temp as normalized Celsius temperature, hum as humidity divided by 100, and windspeed as wind speed divided by 67. UCI gives the temperature transformation (t+8)/47 with an hourly-scale qualification.
 - Parseable sample [pass]: Inspected 200 rows and 16 columns.

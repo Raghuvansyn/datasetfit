@@ -49,6 +49,17 @@ class ApiContract(unittest.TestCase):
             self.assertEqual(response.status_code, 422)
             self.assertFalse(service.RUNS)
 
+    def test_noncanonical_iso_dates_cannot_bypass_or_reverse_date_order(self):
+        with TestClient(service.app) as client:
+            for start, end in [("20240101", "2024-12-31"), ("2024-12-31", "20240101"),
+                               ("2024-W01-1", "2024-12-31")]:
+                with self.subTest(start=start, end=end):
+                    response = client.post('/api/runs', json={**BRIEF, 'start_date': start, 'end_date': end})
+                    self.assertEqual(response.status_code, 422)
+            self.assertFalse(service.RUNS)
+        request = service.RunRequest(**{**BRIEF, 'start_date': '2024-01-01', 'end_date': '2024-12-31'})
+        self.assertEqual((request.start_date, request.end_date), ('2024-01-01', '2024-12-31'))
+
     def test_missing_keys_health_and_live_rejection(self):
         with patch.dict(os.environ, {}, clear=True), TestClient(service.app) as client:
             health = client.get('/api/health')

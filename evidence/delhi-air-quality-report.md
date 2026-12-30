@@ -93,13 +93,18 @@ AI-inferred requirements are hypotheses, not verified semantics. Review mappings
 }
 ```
 
-## Air Quality Data in India (2015–2020) — city_day.csv
+## Air Quality Data in India (2015–2020) — city\_day.csv
 
 Fit: unknown. The sample download failed or timed out.
 
-Source: https://github.com/adityarc19/aqi-india
-Data: https://github.com/adityarc19/aqi-india/raw/refs/heads/main/city_day.csv
+Source: [Recorded source](<https://github.com/adityarc19/aqi-india>)
+Data: [Recorded data download](<https://github.com/adityarc19/aqi-india/raw/refs/heads/main/city_day.csv>)
 Published license statement (not legal clearance): Unknown
+
+### Source evidence
+
+- [Repository description and Kaggle provenance](<https://github.com/adityarc19/aqi-india>)
+- [CSV file metadata and raw download link](<https://github.com/adityarc19/aqi-india/blob/main/city_day.csv>)
 
 - Published claims [unknown]: The repository author attributes the dataset to Rohan Rao's Kaggle collection and describes this subset as daily city-level air pollution data from an Indian air quality collection covering 2015–2020. GitHub lists a 2.45 MB CSV and provides a raw download link.
 

@@ -51,6 +51,8 @@ class RunRequest(BaseModel):
         if not isinstance(value, str):
             raise ValueError("Dates must be ISO date strings or empty.")
         if value:
+            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+                raise ValueError("Dates must use YYYY-MM-DD format.")
             date.fromisoformat(value)
         return value
 

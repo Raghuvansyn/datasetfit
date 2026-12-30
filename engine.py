@@ -8,10 +8,11 @@ from datetime import datetime, timezone
 import inspect
 import io
 import json
+from html import escape
 from pathlib import Path
 import re
 import time
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 import uuid
 
 from safe_fetch import FetchError, fetch_public
@@ -211,23 +212,65 @@ async def inspect_live_candidates(run: dict, request: dict, raw_candidates: list
               status="ok" if sample else "partial", duration_ms=(time.monotonic() - started) * 1000)
 
 
+_CURATED_RUN_ERRORS = {
+    "The four-minute run budget was reached. Partial observations are retained.",
+    "Live mode requires Produck credentials and a configured model backend.",
+    "The Produck router did not advertise both required tools.",
+    "Research did not finish within the bounded model-step budget.",
+    "Research did not return a candidate list.",
+    "A successful discovery-and-execution sequence was not established; no live findings are claimed.",
+    "MODEL_BASE_URL must be a credential-free HTTPS API base URL.",
+    "The response could not be validated; no unsupported findings are claimed.",
+    "A live service failed. Check credentials, connectivity, model compatibility, and the configured service status. Raw error details were withheld.",
+}
+
+
+def _markdown_text(value: object) -> str:
+    """Render recorded prose literally, without creating HTML or Markdown links."""
+    return re.sub(r"([\\`*_\[\]#])", r"\\\1", escape(text(value, None), quote=False))
+
+
+def _markdown_link(label: object, value: object) -> str:
+    url = valid_web_url(value)
+    if not url:
+        return _markdown_text(label) + " (no supported public source link recorded)"
+    target = quote(url, safe=":/?#[]@!$&'*,;=+%~-._")
+    return "[" + _markdown_text(label) + "](<" + target + ">)"
+
+
 def report_markdown(run: dict) -> str:
     run = enrich_run(run)
-    lines = ["# DatasetFit report", "", f"Mode: **{run['mode']}** | Status: **{run['status']}**", "", run["question"], "", run["summary"], ""]
+    lines = ["# DatasetFit report", "", f"Mode: **{_markdown_text(run['mode'])}** | Status: **{_markdown_text(run['status'])}**", "", _markdown_text(run["question"]), "", _markdown_text(run["summary"]), ""]
+    if run.get("error"):
+        error = run["error"]
+        public_error = error if isinstance(error, str) and error in _CURATED_RUN_ERRORS else "The run reported an error. Raw error details were withheld."
+        lines += ["## Run error", "", _markdown_text(public_error), ""]
     lines += ["Next-step advice: " + run["next_steps_notice"], ""]
     if run.get("request"):
         lines += ["## Original brief", "", "```json", json.dumps(run["request"], indent=2, ensure_ascii=False), "```", ""]
     if run.get("analysis_contract"):
         lines += ["## Question interpreted before discovery", "", "AI-inferred requirements are hypotheses, not verified semantics. Review mappings and assumptions. Explicit user fields remain separate.", "", "```json", json.dumps(run["analysis_contract"], indent=2, ensure_ascii=False), "```", ""]
     for candidate in run["candidates"]:
-        lines += [f"## {candidate['name']}", "", f"Fit: {candidate['fit']}. {candidate['reason']}", "", f"Source: {candidate['source_url'] or 'Unknown'}", f"Data: {candidate['url'] or 'Unknown'}", f"Published license statement (not legal clearance): {candidate['license']}", ""]
-        lines += [f"- {check['name']} [{check['status']}]: {check['detail']}" for check in candidate["checks"]]
-        lines += ["", "Limitations:"] + [f"- {item}" for item in candidate["limitations"]] + [""]
+        lines += [f"## {_markdown_text(candidate['name'])}", "", f"Fit: {_markdown_text(candidate['fit'])}. {_markdown_text(candidate['reason'])}", "", "Source: " + (_markdown_link("Recorded source", candidate['source_url']) if candidate['source_url'] else "Unknown"), "Data: " + (_markdown_link("Recorded data download", candidate['url']) if candidate['url'] else "Unknown"), f"Published license statement (not legal clearance): {_markdown_text(candidate['license'])}", ""]
+        evidence = [item for item in bounded_list(candidate.get("evidence"), 6) if isinstance(item, dict)]
+        if evidence:
+            lines += ["### Source evidence", ""]
+            for item in evidence:
+                lines += ["- " + _markdown_link(item.get("label") or "Recorded source", item.get("url"))]
+                notes = [item["note"]] if isinstance(item.get("note"), str) else []
+                if isinstance(item.get("notes"), str):
+                    notes.append(item["notes"])
+                else:
+                    notes.extend(note for note in bounded_list(item.get("notes"), 4) if isinstance(note, str))
+                lines += ["  - Source note: " + _markdown_text(note) for note in notes if note.strip()]
+            lines += [""]
+        lines += [f"- {_markdown_text(check['name'])} [{_markdown_text(check['status'])}]: {_markdown_text(check['detail'])}" for check in candidate["checks"]]
+        lines += ["", "Limitations:"] + [f"- {_markdown_text(item)}" for item in candidate["limitations"]] + [""]
         lines += ["### What can I do instead?", ""]
         for step in candidate["next_steps"]:
             choice = "Explicitly changes the question" if step["changes_question"] else "Preserves the original question"
-            lines += [f"- **{step['title']}** ({choice}). {step['reason']} {step['action']}"]
-            lines += [f"  - Recorded check: {item['check']} [{item['status']}]: {item['detail']}" for item in step["evidence"]]
+            lines += [f"- **{_markdown_text(step['title'])}** ({choice}). {_markdown_text(step['reason'])} {_markdown_text(step['action'])}"]
+            lines += [f"  - Recorded check: {_markdown_text(item['check'])} [{_markdown_text(item['status'])}]: {_markdown_text(item['detail'])}" for item in step["evidence"]]
         lines += [""]
     if run.get("service_receipts"):
         lines += ["## Verified service receipts", "", "```json", json.dumps(run["service_receipts"], indent=2), "```", ""]

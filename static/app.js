@@ -278,10 +278,11 @@ function renderRun(run, context = { replay: viewingSavedRun }) {
   $('pending-state').hidden = terminal || candidates.length > 0;
   $('empty-results').hidden = !terminal || candidates.length > 0 || run.status === 'failed';
   $('candidates').replaceChildren(...candidates.map(renderCandidate));
+  const validRunId = typeof run.id === 'string' && /^[a-f0-9]{32}$/.test(run.id);
   for (const [id, suffix] of [['report-download', 'report'], ['loader-download', 'loader']]) {
-    const hasOutput = suffix === 'loader' ? candidates.some((candidate) => candidate.fit !== 'reject' && list(candidate.sample_rows).length > 0) : candidates.length > 0;
-    const href = run.id ? downloadPath(run.id, suffix) : null;
-    const enabled = Boolean(href && terminal && hasOutput && run.status !== 'failed');
+    const hasOutput = suffix === 'report' || candidates.some((candidate) => candidate.fit !== 'reject' && list(candidate.sample_rows).length > 0);
+    const href = validRunId ? downloadPath(run.id, suffix) : null;
+    const enabled = Boolean(href && terminal && hasOutput && (suffix === 'report' || run.status !== 'failed'));
     $(id).hidden = !enabled;
     if (enabled) $(id).href = href;
     else $(id).removeAttribute('href');
@@ -350,14 +351,14 @@ function renderCandidate(candidate, index) {
   details.append(element('summary', '', `Inspect sample · ${rows.length} displayed row${rows.length === 1 ? '' : 's'}`));
   if (rows.length) {
     const columns = list(candidate.columns).length ? candidate.columns : Object.keys(rows[0] || {});
-    const selectedColumns = columns.slice(0, 10); const wrapper = element('div', 'sample-table-wrap'); const table = element('table', 'sample-table');
+    const selectedColumns = columns.slice(0, 60); const wrapper = element('div', 'sample-table-wrap'); const table = element('table', 'sample-table');
     table.setAttribute('aria-label', `${candidate.name || 'Dataset'} sample`);
     const head = element('thead'); const headerRow = element('tr');
     for (const column of selectedColumns) { const th = element('th', '', column); th.scope = 'col'; headerRow.append(th); }
     head.append(headerRow); table.append(head); const tbody = element('tbody');
     for (const row of rows) { const tr = element('tr'); for (const column of selectedColumns) tr.append(element('td', '', asText(row?.[column]))); tbody.append(tr); }
     table.append(tbody); wrapper.append(table); details.append(wrapper);
-    details.append(element('p', 'sample-note', 'Preview limited to 5 rows and 10 columns. Sample findings do not prove full-dataset coverage.'));
+    details.append(element('p', 'sample-note', 'Preview limited to 5 rows and 60 columns. Scroll horizontally to inspect all displayed fields. Sample findings do not prove full-dataset coverage.'));
   } else details.append(element('p', 'sample-note', 'No inspectable sample was returned. This is a limitation, not evidence that the dataset is empty.'));
   card.append(details); return card;
 }

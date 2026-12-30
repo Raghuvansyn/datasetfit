@@ -444,3 +444,60 @@ test('public replay rejects mismatched or unfinished static records instead of p
     assert.deepEqual(ui.failures, []);
   }
 });
+
+test('terminal audits retain an exportable report even when discovery failed or found no candidates', async (t) => {
+  for (const status of ['completed', 'partial', 'failed']) {
+    const ui = harness({ savedRun: run({ status, candidates: [], error: status === 'failed' ? 'No usable sources were returned.' : null }) });
+    t.after(() => ui.dispose()); await tick();
+    assert.equal(ui.element('report-download').hidden, false, `${status} should retain its trace and findings report.`);
+    assert.equal(ui.element('report-download').href, `/api/runs/${savedId}/report`);
+    assert.equal(ui.element('loader-download').hidden, true, 'A report must not imply an inspected sample exists.');
+    assert.equal(ui.element('loader-download').getAttribute('href'), null);
+    assert.ok(ui.calls.every((call) => call.method === 'GET'));
+    assert.deepEqual(ui.failures, []);
+  }
+});
+
+test('unfinished or unidentified runs never offer report or loader downloads', async (t) => {
+  for (const saved of [run({ status: 'pending', candidates: [] }), run({ status: 'running', candidates: [] }), run({ id: undefined, status: 'failed', candidates: [] })]) {
+    const ui = harness({ savedRun: saved }); t.after(() => ui.dispose()); await tick();
+    for (const id of ['report-download', 'loader-download']) {
+      assert.equal(ui.element(id).hidden, true);
+      assert.equal(ui.element(id).getAttribute('href'), null);
+    }
+    assert.deepEqual(ui.failures, []);
+  }
+});
+
+test('the bounded Bike preview exposes requested fields beyond the first ten columns', async (t) => {
+  const columns = ['instant', 'dteday', 'season', 'yr', 'mnth', 'holiday', 'weekday', 'workingday', 'weathersit', 'temp', 'atemp', 'hum', 'windspeed', 'casual', 'registered', 'cnt'];
+  const row = Object.fromEntries(columns.map((column, index) => [column, index]));
+  Object.assign(row, { dteday: '2011-01-01', cnt: 985, hum: 0.805833, windspeed: 0.160446 });
+  const ui = harness({ savedRun: run({ candidates: [candidate({ columns, sample_rows: Array.from({ length: 7 }, () => ({ ...row })) })] }) });
+  t.after(() => ui.dispose()); await tick();
+  const table = ui.element('candidates').querySelector('table');
+  const headers = walk(table).filter((node) => node.tagName === 'TH').map((node) => node.textContent);
+  assert.deepEqual(headers, columns);
+  const body = table.querySelector('tbody');
+  assert.equal(body.children.length, 5);
+  for (const column of ['cnt', 'hum', 'windspeed']) assert.equal(body.children[0].children[headers.indexOf(column)].textContent, String(row[column]));
+  assert.equal(withClass(ui.element('candidates'), 'sample-table-wrap').length, 1);
+  assert.match(withClass(ui.element('candidates'), 'sample-note')[0].textContent, /5 rows and 60 columns.*Scroll horizontally/);
+  assert.deepEqual(ui.failures, []);
+});
+
+test('an oversized hostile preview remains text-only and bounded to sixty columns and five rows', async (t) => {
+  const columns = Array.from({ length: 80 }, (_, index) => index === 35 ? hostile : `field_${index}`);
+  const row = Object.fromEntries(columns.map((column) => [column, hostile]));
+  const ui = harness({ savedRun: run({ candidates: [candidate({ columns, sample_rows: Array.from({ length: 9 }, () => ({ ...row })) })] }) });
+  t.after(() => ui.dispose()); await tick();
+  const table = ui.element('candidates').querySelector('table');
+  const headers = walk(table).filter((node) => node.tagName === 'TH');
+  assert.equal(headers.length, 60);
+  assert.equal(headers[35].textContent, hostile);
+  assert.equal(headers.at(-1).textContent, 'field_59');
+  assert.equal(table.querySelector('tbody').children.length, 5);
+  assert.equal(walk(table).filter((node) => node.tagName === 'TD').length, 300);
+  assert.ok(!walk(table).some((node) => ['IMG', 'SCRIPT', 'IFRAME', 'A', 'BUTTON'].includes(node.tagName)));
+  assert.deepEqual(ui.failures, []);
+});

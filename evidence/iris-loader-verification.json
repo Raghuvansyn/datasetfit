@@ -1,0 +1,23 @@
+{
+  "run_id": "293199812b1c45b282d2a6c13091437e",
+  "method": "Independent execution of the application-generated bounded loader after the live audit",
+  "source_url": "https://zenodo.org/records/1319069/files/iris.csv?download=1",
+  "row_count": 150,
+  "columns": [
+    "Sepal.Length",
+    "Sepal.Width",
+    "Petal.Length",
+    "Petal.Width",
+    "Species"
+  ],
+  "species_counts": {
+    "setosa": 50,
+    "versicolor": 50,
+    "virginica": 50
+  },
+  "matches_saved_preview": true,
+  "original_brief_preserved": true,
+  "model_calls": 0,
+  "mcp_calls": 0,
+  "note": "This independent loader check is separate from the live audit and does not establish provenance, measurement semantics, or permanent source stability."
+}

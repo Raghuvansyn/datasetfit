@@ -90,9 +90,14 @@ AI-inferred requirements are hypotheses, not verified semantics. Review mappings
 
 Fit: partial. Sample checks completed against the listed requirements. Meaning, units, complete coverage, and provenance still need review.
 
-Source: https://jennybc.github.io/gapminder/reference/gapminder.html
-Data: https://raw.githubusercontent.com/jstaf/gapminder/master/gapminder/gapminder.csv
+Source: [Recorded source](<https://jennybc.github.io/gapminder/reference/gapminder.html>)
+Data: [Recorded data download](<https://raw.githubusercontent.com/jstaf/gapminder/master/gapminder/gapminder.csv>)
 Published license statement (not legal clearance): Unknown
+
+### Source evidence
+
+- [Official R package documentation covering provenance, observation intervals, dimensions and measurement units](<https://jennybc.github.io/gapminder/reference/gapminder.html>)
+- [Public CSV inspected through Firecrawl, showing the required columns and consecutive observations in 1997 and 2002](<https://raw.githubusercontent.com/jstaf/gapminder/master/gapminder/gapminder.csv>)
 
 - Published claims [unknown]: The R package documentation describes a Gapminder excerpt containing 1,704 rows, 142 countries and six variables, covering 1952–2007 at five-year intervals. It defines lifeExp as life expectancy at birth in years and gdpPercap as GDP per capita in inflation-adjusted US dollars. The inspected CSV header contains country, continent, year, lifeExp, pop and gdpPercap. Visible country records follow the documented five-year sequence.
 - Parseable sample [pass]: Inspected 200 rows and 6 columns.

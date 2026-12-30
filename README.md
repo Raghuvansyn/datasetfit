@@ -49,6 +49,8 @@ Two later bounded download checks succeeded without changing the fetcher or ques
 
 Download reports from the replays, or a loader when an eligible sample was inspected. The first Delhi attempt has no inspected sample and therefore no loader. Downloading retrieves the existing artifact; **running a live loader fetches its public source again**, without model or Produck calls. The loader uses the same bounded parser, returns at most 200 rows, retains the original brief, and detects missing previously observed columns. [Recorded loader verification](evidence/readiness-loader-verification.json).
 
+A fresh [Iris re-verification](evidence/iris-reverification-report.md) completed through Produck with verified Exa and Firecrawl use, inspected 150 rows, and produced a working loader. A [separate loader check](evidence/iris-loader-verification.json) reproduced the saved preview and found 50 observations for each of three species. This is an additional local live test; it is not a new capability of the public replay-only site.
+
 ## What can I do instead?
 
 Candidate results include specific next-step advice derived deterministically from recorded checks. Each suggestion explains the blocker, names an action, and cites the supporting evidence. Goal-preserving advice retains permitted-source restrictions; changing the source or dataset requires the user's choice. A proposal that changes the question is explicitly marked as a scope change; it never replaces the original brief or turns an unsupported request into a passing result.
@@ -92,7 +94,7 @@ node --check static/app.js
 node --test tests/test_ui.cjs
 ```
 
-Node is needed for the frontend checks. The current version passed **100 backend tests on both Python 3.11 and 3.13 locally**, plus **15 frontend behavior tests** and JavaScript syntax checks. The [GitHub Actions workflow](https://github.com/Raghuvansyn/datasetfit/actions/workflows/tests.yml) runs the same checks on both Python versions; follow that link for the latest CI status. See the [validation record](VALIDATION.md) for each recorded check's scope. Tests use fixtures and mocks: no credentials, real model requests, or provider credits. The [workflow configuration](.github/workflows/tests.yml) installs dependencies over the network; its tests do not call live services.
+Node is needed for the frontend checks. The current version passed **105 backend tests on both Python 3.11 and 3.13 locally**, plus **19 frontend behavior tests** and JavaScript syntax checks. The [GitHub Actions workflow](https://github.com/Raghuvansyn/datasetfit/actions/workflows/tests.yml) runs the same checks on both Python versions; follow that link for the latest CI status. See the [validation record](VALIDATION.md) for each recorded check's scope. Tests use fixtures and mocks: no credentials, real model requests, or provider credits. The [workflow configuration](.github/workflows/tests.yml) installs dependencies over the network; its tests do not call live services.
 
 Model tokens come from reported usage. Missing totals stay unknown; known input/output counts are labeled partial when measurements are incomplete. Costs and Produck credits are not inferred from tokens.
 

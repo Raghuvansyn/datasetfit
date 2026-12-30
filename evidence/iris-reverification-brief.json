@@ -1,0 +1,12 @@
+{
+  "frozen_at_utc": "2026-12-30T20:52:33.202722+00:00",
+  "request": {
+    "question": "Can I compare sepal length and sepal width across the three Iris species using a public dataset with one row per flower?",
+    "region": "",
+    "start_date": "",
+    "end_date": "",
+    "required_columns": [],
+    "time_grain": "unspecified",
+    "mode": "live"
+  }
+}

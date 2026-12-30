@@ -1,0 +1,396 @@
+{
+  "id": "293199812b1c45b282d2a6c13091437e",
+  "status": "completed",
+  "mode": "live",
+  "validation_version": 2,
+  "request": {
+    "question": "Can I compare sepal length and sepal width across the three Iris species using a public dataset with one row per flower?",
+    "region": "",
+    "start_date": "",
+    "end_date": "",
+    "required_columns": [],
+    "time_grain": "unspecified",
+    "mode": "live"
+  },
+  "question": "Can I compare sepal length and sepal width across the three Iris species using a public dataset with one row per flower?",
+  "summary": "Yes. Zenodo's public Iris CSV appears suitable for comparing sepal length and width across three species. The source describes 150 flowers, 50 per species, with measurements in centimeters. The preview shows the required columns together on individual rows. Full-file coverage and completeness remain unverified.",
+  "candidates": [
+    {
+      "id": "4bf5e3339c5e",
+      "name": "Edgar Anderson's Iris Data",
+      "url": "https://zenodo.org/records/1319069/files/iris.csv?download=1",
+      "source_url": "https://zenodo.org/records/1319069",
+      "fit": "partial",
+      "fit_scope": "inspected_sample",
+      "reason": "Sample checks completed against the listed requirements. Meaning, units, complete coverage, and provenance still need review.",
+      "columns": [
+        "Sepal.Length",
+        "Sepal.Width",
+        "Petal.Length",
+        "Petal.Width",
+        "Species"
+      ],
+      "sample_rows": [
+        {
+          "Sepal.Length": "5.1",
+          "Sepal.Width": "3.5",
+          "Petal.Length": "1.4",
+          "Petal.Width": "0.2",
+          "Species": "setosa"
+        },
+        {
+          "Sepal.Length": "4.9",
+          "Sepal.Width": "3",
+          "Petal.Length": "1.4",
+          "Petal.Width": "0.2",
+          "Species": "setosa"
+        },
+        {
+          "Sepal.Length": "4.7",
+          "Sepal.Width": "3.2",
+          "Petal.Length": "1.3",
+          "Petal.Width": "0.2",
+          "Species": "setosa"
+        },
+        {
+          "Sepal.Length": "4.6",
+          "Sepal.Width": "3.1",
+          "Petal.Length": "1.5",
+          "Petal.Width": "0.2",
+          "Species": "setosa"
+        },
+        {
+          "Sepal.Length": "5",
+          "Sepal.Width": "3.6",
+          "Petal.Length": "1.4",
+          "Petal.Width": "0.2",
+          "Species": "setosa"
+        }
+      ],
+      "checks": [
+        {
+          "name": "Published claims",
+          "status": "unknown",
+          "detail": "Zenodo attributes the dataset to Edgar Anderson and reports 50 flowers each of Iris setosa, versicolor and virginica. Sepal measurements are reported in centimeters across all three species. The CSV preview shows Sepal.Length, Sepal.Width and Species together on each displayed row, consistent with one observation per flower."
+        },
+        {
+          "name": "Parseable sample",
+          "status": "pass",
+          "detail": "Inspected 150 rows and 5 columns."
+        },
+        {
+          "name": "Required columns",
+          "status": "unknown",
+          "detail": "No explicit column names were requested; parseability alone cannot establish relevance."
+        },
+        {
+          "name": "Question requirement: Sepal length",
+          "status": "pass",
+          "detail": "Model-inferred mapping for Sepal length: observed column Sepal.Length. 150 of 150 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Question requirement: Sepal width",
+          "status": "pass",
+          "detail": "Model-inferred mapping for Sepal width: observed column Sepal.Width. 150 of 150 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Question requirement: Iris species",
+          "status": "pass",
+          "detail": "Model-inferred mapping for Iris species: observed column Species. 150 nonempty sample values were observed. Their semantic meaning and analytical suitability remain unverified."
+        },
+        {
+          "name": "Missing values",
+          "status": "pass",
+          "detail": "0 of 750 inspected cells are empty; this is sample-only."
+        },
+        {
+          "name": "Duplicate rows",
+          "status": "partial",
+          "detail": "1 identical rows in the inspected sample; primary-key uniqueness was not inferred."
+        },
+        {
+          "name": "Requested time coverage",
+          "status": "unknown",
+          "detail": "No requested time constraint. No valid ISO day/timestamp, YYYY-MM month, or YYYY year values were observed in recognized time columns."
+        },
+        {
+          "name": "Requested geography",
+          "status": "unknown",
+          "detail": "No requested geographic constraint."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "Zenodo dataset description, CSV preview, download link and license metadata",
+          "url": "https://zenodo.org/records/1319069"
+        }
+      ],
+      "license": "CC BY 4.0, according to Zenodo metadata",
+      "limitations": [
+        "Sample checks do not verify the complete dataset.",
+        "The displayed preview contains only setosa observations. All three species and their respective counts require full-file verification.",
+        "Individual flower uniqueness, missing measurements and unit consistency have not been independently validated.",
+        "The depositor describes this copy as primarily intended for testing the Zenodo API."
+      ],
+      "sample_row_count": 150,
+      "next_steps": [
+        {
+          "id": "investigate-missing-duplicates",
+          "title": "Investigate missing cells and repeated rows",
+          "reason": "The recorded sample contains missing cells or repeated rows that need interpretation.",
+          "action": "Check the source's observation unit, identifiers, missing-value definitions, and extraction process. Establish the cause before choosing a cleaning rule; do not automatically drop duplicates or impute missing values. Validate any chosen transformation separately.",
+          "evidence": [
+            {
+              "check": "Duplicate rows",
+              "status": "partial",
+              "detail": "1 identical rows in the inspected sample; primary-key uniqueness was not inferred."
+            }
+          ],
+          "changes_question": false
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "timestamp": "2026-12-30T20:52:48.511018+00:00",
+      "stage": "interpret",
+      "message": "Question requirements recorded before discovery. These model-inferred mappings remain reviewable assumptions.",
+      "provider": "DatasetFit",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 14484.32
+    },
+    {
+      "timestamp": "2026-12-30T20:52:50.474333+00:00",
+      "stage": "connect",
+      "message": "Produck initialized; actual search/execute schemas loaded.",
+      "provider": "Produck",
+      "tool": "tools/list",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T20:52:59.945743+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 9471.26
+    },
+    {
+      "timestamp": "2026-12-30T20:53:00.731082+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 777.45
+    },
+    {
+      "timestamp": "2026-12-30T20:53:18.853775+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 18122.63
+    },
+    {
+      "timestamp": "2026-12-30T20:53:22.460295+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 3605.39
+    },
+    {
+      "timestamp": "2026-12-30T20:53:30.786740+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 8326.37
+    },
+    {
+      "timestamp": "2026-12-30T20:53:32.791437+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 2004.57
+    },
+    {
+      "timestamp": "2026-12-30T20:53:39.938970+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 7147.42
+    },
+    {
+      "timestamp": "2026-12-30T20:53:43.625471+00:00",
+      "stage": "discover",
+      "message": "Application independently verified route metadata.",
+      "provider": "Produck",
+      "tool": "search/getRoute",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T20:53:46.078149+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 6138.35
+    },
+    {
+      "timestamp": "2026-12-30T20:53:55.006331+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 8927.83
+    },
+    {
+      "timestamp": "2026-12-30T20:53:57.731640+00:00",
+      "stage": "discover",
+      "message": "Application independently verified route metadata.",
+      "provider": "Produck",
+      "tool": "search/getRoute",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T20:54:03.049026+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 8039.97
+    },
+    {
+      "timestamp": "2026-12-30T20:54:16.290739+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 13241.63
+    },
+    {
+      "timestamp": "2026-12-30T20:54:17.180645+00:00",
+      "stage": "sample",
+      "message": "Public sample inspected.",
+      "provider": "DatasetFit",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 889.73
+    }
+  ],
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "model_calls": 7,
+    "mcp_calls": 7,
+    "sample_fetches": 1,
+    "cost_usd": null,
+    "token_usage_source": "partial_provider_reports",
+    "produck_credits": null,
+    "token_usage_complete": false,
+    "multi_service_verified": true,
+    "model_backend": "codex",
+    "model_call_count_scope": "planner_invocations",
+    "known_input_tokens": 78031,
+    "known_output_tokens": 1052,
+    "verified_provider_ids": [
+      "exa",
+      "firecrawl"
+    ]
+  },
+  "error": null,
+  "analysis_contract": {
+    "source": "model_inferred",
+    "fields": [
+      {
+        "concept": "Sepal length",
+        "columns": [
+          "sepal_length",
+          "Sepal.Length",
+          "SepalLengthCm",
+          "sepal length",
+          "sepal_length_cm",
+          "sepal length (cm)"
+        ],
+        "kind": "number"
+      },
+      {
+        "concept": "Sepal width",
+        "columns": [
+          "sepal_width",
+          "Sepal.Width",
+          "SepalWidthCm",
+          "sepal width",
+          "sepal_width_cm",
+          "sepal width (cm)"
+        ],
+        "kind": "number"
+      },
+      {
+        "concept": "Iris species",
+        "columns": [
+          "species",
+          "Species",
+          "iris_species",
+          "class",
+          "variety",
+          "target"
+        ],
+        "kind": "any"
+      }
+    ],
+    "time_grain": "unspecified",
+    "date_columns": [],
+    "geography_columns": [],
+    "notes": [
+      "Each row must represent one individual flower with both sepal measurements and a species label.",
+      "Verify that all three Iris species are represented and that any coded species labels have a documented mapping.",
+      "Confirm measurement units and their consistency across species before comparison.",
+      "The dataset must be publicly accessible."
+    ]
+  },
+  "service_receipts": [
+    {
+      "route_id": "exa:post:/search",
+      "provider_id": "exa",
+      "http_status": 200,
+      "duration_ms": 1005,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 200,
+      "duration_ms": 3813,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    }
+  ],
+  "next_steps_version": 1,
+  "next_steps_notice": "Suggested next steps are advice derived from recorded checks, not new findings. No new inspection or service call was made to produce them. The original brief is unchanged; any proposed change to the question requires your choice."
+}
