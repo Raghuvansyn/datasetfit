@@ -40,6 +40,8 @@ jobs:
         run: python -m unittest -v test_engine
       - name: Test API and integration boundaries offline
         run: python -m unittest discover -s tests -v
+      - name: Build credential-free public demo
+        run: python scripts/export_public_demo.py --output "$RUNNER_TEMP/datasetfit-public-demo"
       - name: Set up Node for frontend checks
         uses: actions/setup-node@v7.2.0
         with:

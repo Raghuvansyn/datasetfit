@@ -12,6 +12,7 @@ const staticRoot = path.join(__dirname, '..', 'static');
 const appSource = fs.readFileSync(path.join(staticRoot, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(staticRoot, 'index.html'), 'utf8');
 const savedId = 'a323adc79cc949be8bf87c51a3b569a8';
+const sampleId = '00000000000000000000000000000001';
 const hostile = '<img src=x onerror="alert(1)"><script>alert(2)</script> javascript:alert(3)';
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const walk = (node) => [node, ...(node.children || []).flatMap(walk)];
@@ -46,7 +47,8 @@ function run(overrides = {}) {
 }
 
 function harness({ savedRun = run(), query = `?run=${savedId}`, post,
-  health = { ready: true, produck_configured: true, model_configured: true, model_backend: 'api' }, healthError = null, healthStatus = 200 } = {}) {
+  health = { ready: true, produck_configured: true, model_configured: true, model_backend: 'api' }, healthError = null, healthStatus = 200,
+  publicDemo = false, publicRuns = {} } = {}) {
   const elements = new Map();
   const timers = new Set();
   const calls = [];
@@ -103,6 +105,7 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post,
   elements.get('run-button').append(new Element('span'));
   const document = {
     activeElement: null,
+    querySelector(selector) { return selector === 'meta[name="datasetfit-mode"]' && publicDemo ? { content: 'public-demo' } : null; },
     getElementById(id) {
       assert.ok(elements.has(id), `The script referenced a missing HTML id: ${id}`);
       return elements.get(id);
@@ -128,6 +131,11 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post,
     async fetch(url, options = {}) {
       const call = { path: String(url), method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : null };
       calls.push(call);
+      const staticRun = call.path.match(/^\/public-data\/runs\/([a-f0-9]{32})\.json$/);
+      if (publicDemo && staticRun && call.method === 'GET') {
+        const data = publicRuns[staticRun[1]];
+        return data === undefined ? response({ detail: 'Captured file unavailable.' }, 404) : response(data);
+      }
       if (call.path === '/api/health' && call.method === 'GET') {
         if (healthError) throw healthError;
         return response(health, healthStatus);
@@ -143,6 +151,7 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post,
     calls, failures, element: (id) => document.getElementById(id),
     get location() { return new URL(window.location.href); },
     get focusedElement() { return document.activeElement; },
+    request(path, options) { return context.request(path, options); },
     dispatch(id, event) { return document.getElementById(id).dispatch(event); },
     dispose() { windowListeners.get('pagehide')?.(); for (const timer of timers) clearTimeout(timer); },
   };
@@ -343,3 +352,95 @@ for (const scenario of [
     assert.deepEqual(ui.failures, []);
   });
 }
+
+test('public mode exposes replay availability without backend requests or live controls', async (t) => {
+  const ui = harness({ publicDemo: true, query: '' }); t.after(() => ui.dispose()); await tick();
+  assert.equal(ui.element('public-demo-banner').hidden, false);
+  assert.match(ui.element('availability-message').textContent, /Public demo.*New questions cannot run/i);
+  assert.match(ui.element('configuration-note').textContent, /Editing a question does not execute it/i);
+  assert.equal(ui.element('setup-details').open, false);
+  assert.equal(ui.element('run-button').disabled, true);
+  assert.equal(ui.element('demo-button').disabled, false);
+  assert.deepEqual(ui.calls, [], 'Public health is a local capability declaration, not an API request.');
+});
+
+test('public replay restores inputs and static downloads, reset stays local, and demo opens only the fixed fixture', async (t) => {
+  const captured = freeze(run({ candidates: [candidate({ columns: ['date'], sample_rows: [{ date: '2024-01-01' }], next_steps: [advice()] })] }));
+  const fixedQuestion = 'Can I analyze daily temperatures in Delhi in January 2024 with population context?';
+  const sample = freeze(run({ id: sampleId, mode: 'demo', question: fixedQuestion,
+    request: { question: fixedQuestion, region: 'Delhi', start_date: '2024-01-01', end_date: '2024-01-31', required_columns: ['date', 'city', 'temperature', 'population'], time_grain: 'day' },
+    candidates: [candidate({ columns: ['date'], sample_rows: [{ date: '2024-01-01' }], next_steps: [advice()] })] }));
+  const before = JSON.stringify(captured);
+  const ui = harness({ publicDemo: true, query: `?run=${savedId}&from=judge`, publicRuns: { [savedId]: captured, [sampleId]: sample } });
+  t.after(() => ui.dispose()); await tick();
+  assert.deepEqual(ui.calls.map(({ path, method }) => [path, method]), [[`/public-data/runs/${savedId}.json`, 'GET']]);
+  assert.equal(ui.element('question').value, captured.request.question);
+  assert.equal(ui.element('region').value, 'Delhi');
+  assert.equal(ui.element('time-grain').value, 'day');
+  assert.equal(ui.element('report-download').href, `/public-data/runs/${savedId}.md`);
+  assert.equal(ui.element('loader-download').href, `/public-data/runs/${savedId}.py`);
+  assert.equal(ui.element('run-label').textContent, 'LIVE AUDIT · CAPTURED REPLAY');
+
+  ui.dispatch('new-audit-button', 'click');
+  assert.equal(ui.element('question').value, '');
+  assert.equal(ui.element('results').hidden, true);
+  assert.equal(ui.element('report-download').getAttribute('href'), null);
+  assert.equal(ui.element('loader-download').getAttribute('href'), null);
+  assert.equal(ui.location.searchParams.get('from'), 'judge');
+  assert.equal(ui.location.searchParams.has('run'), false);
+  assert.equal(ui.focusedElement, ui.element('question'));
+  ui.element('question').value = 'An entirely different question that must not execute.';
+  ui.dispatch('audit-form', 'submit'); await tick();
+  assert.equal(ui.calls.length, 1);
+  assert.equal(ui.element('question').value, 'An entirely different question that must not execute.');
+  assert.match(ui.element('form-error').textContent, /cannot be executed in this public demo/i);
+
+  ui.dispatch('demo-button', 'click'); await tick();
+  assert.equal(ui.element('question').value, fixedQuestion);
+  assert.equal(ui.element('run-question').textContent, fixedQuestion);
+  assert.equal(ui.element('run-label').textContent, 'FIXTURE DEMO · CAPTURED REPLAY');
+  assert.equal(ui.element('demo-banner').hidden, false);
+  assert.equal(ui.element('run-button').disabled, true);
+  assert.equal(ui.element('report-download').href, `/public-data/runs/${sampleId}.md`);
+  assert.equal(ui.element('loader-download').href, `/public-data/runs/${sampleId}.py`);
+  assert.deepEqual(ui.calls.map(({ path, method }) => [path, method]), [[`/public-data/runs/${savedId}.json`, 'GET'], [`/public-data/runs/${sampleId}.json`, 'GET']]);
+  assert.equal(JSON.stringify(captured), before);
+  assert.deepEqual(ui.failures, []);
+});
+
+test('public request routing rejects unknown IDs, arbitrary paths, bodies, and every POST before fetching', async (t) => {
+  const ui = harness({ publicDemo: true, query: '' }); t.after(() => ui.dispose()); await tick();
+  for (const route of ['/api/runs/' + 'f'.repeat(32), '/api/runs/../../secrets', `/api/runs/${savedId}?refresh=1`, '/api/health?token=x', '/private/config', 'https://example.com/api/runs/' + savedId]) {
+    await assert.rejects(ui.request(route), /not included in this public demo/i);
+  }
+  for (const options of [{ method: 'POST', body: JSON.stringify({ mode: 'live', question: 'New research' }) }, { method: 'POST', body: JSON.stringify({ mode: 'demo' }) }, { method: 'PATCH' }, { method: 42 }, { method: 'GET', body: '{}' }]) {
+    await assert.rejects(ui.request('/api/runs', options), /cannot run new audits/i);
+  }
+  assert.deepEqual(ui.calls, []);
+  assert.deepEqual(ui.failures, []);
+});
+
+test('public Delhi replay retains its partial result and cannot offer an uninspected loader', async (t) => {
+  const id = 'cd11d3da3d4444a2a9478a4ae0505288';
+  const saved = freeze(run({ id, status: 'partial', error: 'The public sample could not be fetched.',
+    candidates: [candidate({ fit: 'unknown', sample_rows: [], next_steps: [advice()] })] }));
+  const ui = harness({ publicDemo: true, query: `?run=${id}`, publicRuns: { [id]: saved } });
+  t.after(() => ui.dispose()); await tick();
+  assert.equal(ui.element('run-status').textContent, 'Partial results');
+  assert.equal(ui.element('run-error').textContent, saved.error);
+  assert.equal(ui.element('report-download').href, `/public-data/runs/${id}.md`);
+  assert.equal(ui.element('loader-download').hidden, true);
+  assert.equal(ui.element('loader-download').getAttribute('href'), null);
+  assert.deepEqual(ui.calls.map(({ path, method }) => [path, method]), [[`/public-data/runs/${id}.json`, 'GET']]);
+});
+
+test('public replay rejects mismatched or unfinished static records instead of polling them', async (t) => {
+  for (const invalid of [null, run({ id: 'f'.repeat(32) }), run({ status: 'running' }), run({ mode: 'demo' })]) {
+    const ui = harness({ publicDemo: true, query: '', publicRuns: { [savedId]: invalid } });
+    t.after(() => ui.dispose()); await tick();
+    await assert.rejects(ui.request(`/api/runs/${savedId}`), /captured audit file could not be validated/i);
+    assert.equal(ui.calls.length, 1);
+    assert.equal(ui.calls[0].method, 'GET');
+    assert.deepEqual(ui.failures, []);
+  }
+});

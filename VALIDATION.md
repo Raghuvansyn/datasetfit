@@ -82,3 +82,14 @@ Technical backend information now lives inside a collapsed native **Setup detail
 All **10 frontend behavior tests** pass, including the four existing cases and six additional reset/setup cases. They cover preservation of unrelated URL parameters and frozen saved snapshots, empty fields and cleared download links, edited resubmission, busy protection, and configured Codex/API, missing configuration, and unreachable-server states. JavaScript syntax and whitespace checks pass. The backend remains at 96 tests; the GitHub workflow runs the complete backend and frontend suites on Python 3.11 and 3.13.
 
 Desktop Chrome verified that the Delhi replay clears to an empty focused question field, accepts a different question, removes the replay URL, and hides results. Setup details expanded and collapsed correctly. At a 320-pixel emulated viewport, the reset button fits and the setup explanation wraps within the form. These checks started no live research or model/provider call.
+
+
+## Public judge demo deployment
+
+A credential-free static export was published through Sites. The bundle contains three featured captured live audits and one fixed synthetic sample, generated with the same Python engine, next-step enrichment, report renderer, and loader generator used by the local app. Source snapshots, original requests, events, and usage remain unchanged. The public build makes no new model or Produck calls and cannot execute a custom question.
+
+The current version passed **100 backend tests on Python 3.11 and 3.13** (9 engine plus 91 boundary/export tests) and **15 frontend behavior tests**. Four new export tests cover the exact file/run allowlist, source immutability, forbidden external calls, fixture-loader behavior, absent Delhi loader, credential-shaped input rejection, and safe output replacement. Five new frontend tests cover static-only routing, rejected POST/unknown paths/IDs, fixed-sample behavior, replay/reset/downloads, and rejection of malformed or unfinished records. The existing ten local-mode tests continue to pass. CI also builds the static export on both Python versions.
+
+Chrome review of the exact exported bundle confirmed the public notice, disabled fresh-audit control, real Gapminder replay and artifact links, synthetic sample, and Start a new audit reset. The notice and controls wrap at a 320-pixel emulated viewport; desktop layout was restored afterward. These are browser-emulation checks, not physical-device tests.
+
+No model login, Produck key, backend process, or private local path is included in the deployment. Public-source and export scans passed. Full cloud live planning remains unverified and requires a compatible hosted model account and public-use access/budget controls.

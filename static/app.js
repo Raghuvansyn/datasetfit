@@ -1,6 +1,14 @@
 'use strict';
 
 const $ = (id) => document.getElementById(id);
+const publicDemoMode = document.querySelector('meta[name="datasetfit-mode"]')?.content === 'public-demo';
+const PUBLIC_SAMPLE_ID = '00000000000000000000000000000001';
+const PUBLIC_RUNS = Object.freeze({
+  a323adc79cc949be8bf87c51a3b569a8: 'live',
+  '449a9b1b38024e25ab15b0aac87e6de6': 'live',
+  cd11d3da3d4444a2a9478a4ae0505288: 'live',
+  [PUBLIC_SAMPLE_ID]: 'demo'
+});
 const statusLabels = { pass: 'Passed', reject: 'Mismatch', partial: 'Partial results', unknown: 'Unverified', pending: 'Queued', running: 'In progress', completed: 'Complete', failed: 'Failed' };
 const candidateLabels = { pass: 'Sample checks passed', reject: 'Sample mismatch', partial: 'Needs review', unknown: 'Unverified' };
 let busy = false;
@@ -39,13 +47,33 @@ function badge(status, labels = statusLabels) {
 }
 function setBusy(value) {
   busy = value;
-  $('run-button').disabled = value || health?.ready !== true;
+  $('run-button').disabled = value || publicDemoMode || health?.ready !== true;
   $('demo-button').disabled = value || health?.server_unavailable === true;
   $('new-audit-button').disabled = value;
-  $('run-button').querySelector('span').textContent = value ? 'Audit in progress' : 'Run live audit';
+  $('run-button').querySelector('span').textContent = value ? (publicDemoMode ? 'Opening saved audit' : 'Audit in progress') : publicDemoMode ? 'Live audit unavailable' : 'Run live audit';
   $('audit-form').setAttribute('aria-busy', String(value));
 }
 async function request(path, options = {}) {
+  if (publicDemoMode) return publicRequest(path, options);
+  return fetchJson(path, options);
+}
+async function publicRequest(path, options = {}) {
+  const method = options.method === undefined ? 'GET' : typeof options.method === 'string' ? options.method.toUpperCase() : '';
+  if (method !== 'GET' || options.body !== undefined) throw new Error('This public demo cannot run new audits. Choose a captured audit or the fixed sample demo.');
+  if (path === '/api/health') return { ready: false, public_demo: true, demo_available: true, status: 'public_demo' };
+  const match = typeof path === 'string' && path.match(/^\/api\/runs\/([a-f0-9]{32})$/);
+  if (!match || !Object.hasOwn(PUBLIC_RUNS, match[1])) throw new Error('That audit is not included in this public demo. Choose a captured audit from the Evidence lab.');
+  const id = match[1];
+  const run = await fetchJson(`/public-data/runs/${id}.json`, { method: 'GET', credentials: 'omit' });
+  if (!run || run.id !== id || run.mode !== PUBLIC_RUNS[id] || !['completed', 'partial', 'failed'].includes(run.status)) throw new Error('This captured audit file could not be validated. No new audit has been started.');
+  return run;
+}
+function downloadPath(id, kind) {
+  if (!publicDemoMode) return `/api/runs/${encodeURIComponent(id)}/${kind}`;
+  if (!Object.hasOwn(PUBLIC_RUNS, id) || !['report', 'loader'].includes(kind)) return null;
+  return `/public-data/runs/${id}.${kind === 'report' ? 'md' : 'py'}`;
+}
+async function fetchJson(path, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
   try {
@@ -66,10 +94,13 @@ async function request(path, options = {}) {
 async function checkHealth() {
   try {
     health = await request('/api/health');
-    $('connection-text').textContent = health.ready ? 'Live mode configured' : 'Sample demo available';
+    $('public-demo-banner').hidden = !publicDemoMode;
+    $('connection-text').textContent = publicDemoMode ? 'Public replay demo' : health.ready ? 'Live mode configured' : 'Sample demo available';
     $('connection').className = `connection ${health.ready ? 'ready' : ''}`;
-    $('availability-message').textContent = health.ready ? 'Live audits are configured on this computer.' : 'Live audits need setup. You can still try the sample demo.';
-    if (!health.ready) {
+    $('availability-message').textContent = publicDemoMode ? 'Public demo: view captured audits or the fixed sample. New questions cannot run here.' : health.ready ? 'Live audits are configured on this computer.' : 'Live audits need setup. You can still try the sample demo.';
+    if (publicDemoMode) {
+      $('configuration-note').textContent = 'This public site serves saved audit evidence and a precomputed synthetic sample. No live backend, model, or Produck credentials are connected. Editing a question does not execute it; the live application requires a separately configured backend.';
+    } else if (!health.ready) {
       const modelMissing = health.model_backend === 'codex' ? 'the local Codex CLI with an existing login' : 'model API credentials and a model name (or the local Codex backend)';
       const missing = [!health.produck_configured && 'a Produck API key', !health.model_configured && modelMissing].filter(Boolean);
       $('configuration-note').textContent = `Live audits need ${missing.length ? missing.join(' and ') : 'valid service configuration'} configured on the server. The sample demo works without them.`;
@@ -123,6 +154,11 @@ function readBrief(mode) {
 async function startRun(mode) {
   if (busy) return;
   $('form-error').hidden = true;
+  if (publicDemoMode && mode !== 'demo') {
+    $('form-error').textContent = 'New questions cannot be executed in this public demo. Choose a captured audit or Try sample demo for the fixed synthetic example.';
+    $('form-error').hidden = false;
+    return;
+  }
   if (mode === 'demo') {
     $('question').value = 'Can I analyze daily temperatures in Delhi in January 2024 with population context?';
     $('region').value = 'Delhi'; $('start-date').value = '2024-01-01'; $('end-date').value = '2024-01-31';
@@ -136,12 +172,12 @@ async function startRun(mode) {
   if (brief.start_date && brief.end_date && brief.start_date > brief.end_date) { $('form-error').textContent = 'The end date must be on or after the start date.'; $('form-error').hidden = false; return; }
   if (brief.required_columns.length > 20 || brief.required_columns.some((column) => column.length > 120)) { $('form-error').textContent = 'Use up to 20 field names, each no longer than 120 characters.'; $('form-error').hidden = false; return; }
   clearTimeout(pollTimer); const thisGeneration = ++generation; activeRunId = null;
-  viewingSavedRun = false;
+  viewingSavedRun = publicDemoMode;
   setBusy(true);
-  renderRun({ status: 'pending', mode, question: brief.question, summary: 'Preparing your audit…', candidates: [], events: [], usage: {} });
+  renderRun({ status: 'pending', mode, question: brief.question, summary: publicDemoMode ? 'Opening the fixed synthetic example. No new inspection or API calls are being made.' : 'Preparing your audit…', candidates: [], events: [], usage: {} });
   $('results').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   try {
-    const result = await request('/api/runs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(brief) });
+    const result = publicDemoMode ? await request(`/api/runs/${PUBLIC_SAMPLE_ID}`) : await request('/api/runs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(brief) });
     if (generation !== thisGeneration) return;
     if (!result.id) throw new Error('The server did not return a run identifier.');
     activeRunId = result.id;
@@ -187,7 +223,7 @@ async function loadRunFromLocation() {
   } catch (error) {
     if (generation !== thisGeneration) return;
     activeRunId = null;
-    renderRun({ status: 'failed', question: 'This saved audit could not be opened', summary: 'The current server could not return this run. Try a captured audit in the Evidence lab, or start a new audit from the workspace.', error: error.message, candidates: [], events: [], usage: {} });
+    renderRun({ status: 'failed', question: 'This saved audit could not be opened', summary: publicDemoMode ? 'Choose an included captured audit from the Evidence lab, or open the fixed sample demo.' : 'The current server could not return this run. Try a captured audit in the Evidence lab, or start a new audit from the workspace.', error: error.message, candidates: [], events: [], usage: {} });
     setBusy(false);
   }
 }
@@ -244,9 +280,10 @@ function renderRun(run, context = { replay: viewingSavedRun }) {
   $('candidates').replaceChildren(...candidates.map(renderCandidate));
   for (const [id, suffix] of [['report-download', 'report'], ['loader-download', 'loader']]) {
     const hasOutput = suffix === 'loader' ? candidates.some((candidate) => candidate.fit !== 'reject' && list(candidate.sample_rows).length > 0) : candidates.length > 0;
-    const enabled = Boolean(run.id && terminal && hasOutput && run.status !== 'failed');
+    const href = run.id ? downloadPath(run.id, suffix) : null;
+    const enabled = Boolean(href && terminal && hasOutput && run.status !== 'failed');
     $(id).hidden = !enabled;
-    if (enabled) $(id).href = `/api/runs/${encodeURIComponent(run.id)}/${suffix}`;
+    if (enabled) $(id).href = href;
     else $(id).removeAttribute('href');
   }
   renderEvents(list(run.events));
