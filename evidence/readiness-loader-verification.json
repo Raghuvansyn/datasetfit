@@ -1,0 +1,22 @@
+[
+  {
+    "case": "bike-demand-recheck",
+    "run_id": "a323adc79cc949be8bf87c51a3b569a8",
+    "rows": 200,
+    "columns": 16,
+    "columns_match": true,
+    "preview_match": true,
+    "original_brief_match": true,
+    "scope": "actual public fetch through exported bounded sample loader; not full dataset validation"
+  },
+  {
+    "case": "gapminder-daily-limits",
+    "run_id": "449a9b1b38024e25ab15b0aac87e6de6",
+    "rows": 200,
+    "columns": 6,
+    "columns_match": true,
+    "preview_match": true,
+    "original_brief_match": true,
+    "scope": "actual public fetch through exported bounded sample loader; not full dataset validation"
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "case": "bike-demand-recheck",
+  "run_id": "a323adc79cc949be8bf87c51a3b569a8",
+  "status": "completed",
+  "validation_version": 2,
+  "error": null,
+  "contract_recorded": true,
+  "candidates": [
+    {
+      "name": "UCI Bike Sharing Dataset \u2014 day.csv (public GitHub mirror)",
+      "fit": "partial",
+      "rows": 200,
+      "time_check": {
+        "name": "Requested time coverage",
+        "status": "pass",
+        "detail": "200 of 200 rows with unambiguous time values have interval overlap with 2011-01-01 to 2012-12-31. Requested temporal grain: day (explicit). Observed temporal grain: day. Sample time intervals span 2011-01-01 to 2011-07-19 in 200 of 200 rows using dteday. These observations do not establish full dataset coverage."
+      }
+    }
+  ],
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "model_calls": 7,
+    "mcp_calls": 7,
+    "sample_fetches": 1,
+    "cost_usd": null,
+    "token_usage_source": "partial_provider_reports",
+    "produck_credits": null,
+    "token_usage_complete": false,
+    "multi_service_verified": true,
+    "model_backend": "codex",
+    "model_call_count_scope": "planner_invocations",
+    "known_input_tokens": 73624,
+    "known_output_tokens": 1437,
+    "verified_provider_ids": [
+      "exa",
+      "firecrawl"
+    ]
+  }
+}

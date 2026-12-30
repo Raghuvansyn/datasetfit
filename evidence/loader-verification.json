@@ -1,0 +1,17 @@
+{
+  "recorded_at_utc": "2026-12-30T15:35:42.282601+00:00",
+  "kind": "executed_public_data_loader",
+  "source": "https://raw.githubusercontent.com/jstaf/gapminder/master/gapminder/gapminder.csv",
+  "row_count": 200,
+  "columns": [
+    "country",
+    "continent",
+    "year",
+    "lifeExp",
+    "pop",
+    "gdpPercap"
+  ],
+  "preview_matches_saved_run": true,
+  "provider_or_model_calls": 0,
+  "public_sample_fetches": 1
+}

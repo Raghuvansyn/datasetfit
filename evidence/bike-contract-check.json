@@ -1,0 +1,72 @@
+{
+  "valid": true,
+  "scope": "isolated tool-free interpretation; not a new autonomous MCP run",
+  "contract": {
+    "source": "model_inferred",
+    "fields": [
+      {
+        "concept": "dteday",
+        "columns": [
+          "dteday",
+          "date",
+          "rental_date"
+        ],
+        "kind": "date"
+      },
+      {
+        "concept": "cnt",
+        "columns": [
+          "cnt",
+          "count",
+          "total_rentals",
+          "rental_count"
+        ],
+        "kind": "number"
+      },
+      {
+        "concept": "temp",
+        "columns": [
+          "temp",
+          "temperature",
+          "normalized_temperature"
+        ],
+        "kind": "number"
+      },
+      {
+        "concept": "hum",
+        "columns": [
+          "hum",
+          "humidity",
+          "relative_humidity"
+        ],
+        "kind": "number"
+      },
+      {
+        "concept": "windspeed",
+        "columns": [
+          "windspeed",
+          "wind_speed",
+          "normalized_windspeed"
+        ],
+        "kind": "number"
+      }
+    ],
+    "time_grain": "day",
+    "date_columns": [
+      "dteday",
+      "date",
+      "rental_date"
+    ],
+    "geography_columns": [],
+    "notes": [
+      "Require daily observations covering 2011-01-01 through 2012-12-31 from UCI Bike Sharing day.csv.",
+      "Find a direct public CSV and corroborate its identity and documentation through multiple relevant services.",
+      "Establish weather units and scaling from documentation. A bounded sample cannot independently verify those definitions or complete coverage.",
+      "Treat cnt as the demand target. Exclude target-derived predictors and assess whether daily weather observations are available at prediction time."
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 8151,
+    "completion_tokens": 289
+  }
+}

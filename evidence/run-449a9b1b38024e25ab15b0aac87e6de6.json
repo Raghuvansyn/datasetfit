@@ -1,0 +1,438 @@
+{
+  "id": "449a9b1b38024e25ab15b0aac87e6de6",
+  "status": "completed",
+  "mode": "live",
+  "validation_version": 2,
+  "request": {
+    "question": "Could the standard public Gapminder table support DAILY country-level life expectancy and GDP analysis in 2000? Inspect the standard Gapminder CSV, compare it with source documentation using multiple relevant services, and make the temporal-resolution mismatch explicit. Do not substitute another dataset or invent daily rows. I need country, year, lifeExp, and gdpPercap.",
+    "region": "",
+    "start_date": "2000-01-01",
+    "end_date": "2000-12-31",
+    "required_columns": [
+      "country",
+      "year",
+      "lifeExp",
+      "gdpPercap"
+    ],
+    "time_grain": "day",
+    "mode": "live"
+  },
+  "question": "Could the standard public Gapminder table support DAILY country-level life expectancy and GDP analysis in 2000? Inspect the standard Gapminder CSV, compare it with source documentation using multiple relevant services, and make the temporal-resolution mismatch explicit. Do not substitute another dataset or invent daily rows. I need country, year, lifeExp, and gdpPercap.",
+  "summary": "No. The standard Gapminder table contains all four requested columns, but its documented observations occur every five years from 1952 through 2007. The sequence jumps from 1997 to 2002, excluding 2000 entirely. Daily country-level analysis for 2000 is unsupported. Exa discovery and Firecrawl inspection of the CSV and package documentation produced consistent evidence. Full-file validation was not performed.",
+  "candidates": [
+    {
+      "id": "9059e08db15e",
+      "name": "Gapminder standard country-level table",
+      "url": "https://raw.githubusercontent.com/jstaf/gapminder/master/gapminder/gapminder.csv",
+      "source_url": "https://jennybc.github.io/gapminder/reference/gapminder.html",
+      "fit": "partial",
+      "fit_scope": "inspected_sample",
+      "reason": "Sample checks completed against the listed requirements. Meaning, units, complete coverage, and provenance still need review.",
+      "columns": [
+        "country",
+        "continent",
+        "year",
+        "lifeExp",
+        "pop",
+        "gdpPercap"
+      ],
+      "sample_rows": [
+        {
+          "country": "Afghanistan",
+          "continent": "Asia",
+          "year": "1952",
+          "lifeExp": "28.801",
+          "pop": "8425333",
+          "gdpPercap": "779.4453145"
+        },
+        {
+          "country": "Afghanistan",
+          "continent": "Asia",
+          "year": "1957",
+          "lifeExp": "30.332",
+          "pop": "9240934",
+          "gdpPercap": "820.8530296"
+        },
+        {
+          "country": "Afghanistan",
+          "continent": "Asia",
+          "year": "1962",
+          "lifeExp": "31.997",
+          "pop": "10267083",
+          "gdpPercap": "853.10071"
+        },
+        {
+          "country": "Afghanistan",
+          "continent": "Asia",
+          "year": "1967",
+          "lifeExp": "34.02",
+          "pop": "11537966",
+          "gdpPercap": "836.1971382"
+        },
+        {
+          "country": "Afghanistan",
+          "continent": "Asia",
+          "year": "1972",
+          "lifeExp": "36.088",
+          "pop": "13079460",
+          "gdpPercap": "739.9811058"
+        }
+      ],
+      "checks": [
+        {
+          "name": "Published claims",
+          "status": "unknown",
+          "detail": "The R package documentation describes a Gapminder excerpt containing 1,704 rows, 142 countries and six variables, covering 1952\u20132007 at five-year intervals. It defines lifeExp as life expectancy at birth in years and gdpPercap as GDP per capita in inflation-adjusted US dollars. The inspected CSV header contains country, continent, year, lifeExp, pop and gdpPercap. Visible country records follow the documented five-year sequence."
+        },
+        {
+          "name": "Parseable sample",
+          "status": "pass",
+          "detail": "Inspected 200 rows and 6 columns."
+        },
+        {
+          "name": "Required columns",
+          "status": "pass",
+          "detail": "All explicitly requested columns are present in the inspected sample."
+        },
+        {
+          "name": "Question requirement: country",
+          "status": "pass",
+          "detail": "Model-inferred mapping for country: observed column country. 200 nonempty sample values were observed. Their semantic meaning and analytical suitability remain unverified."
+        },
+        {
+          "name": "Question requirement: year",
+          "status": "pass",
+          "detail": "Model-inferred mapping for year: observed column year. 200 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Question requirement: life expectancy",
+          "status": "pass",
+          "detail": "Model-inferred mapping for life expectancy: observed column lifeExp. 200 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Question requirement: GDP per capita",
+          "status": "pass",
+          "detail": "Model-inferred mapping for GDP per capita: observed column gdpPercap. 200 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Missing values",
+          "status": "pass",
+          "detail": "0 of 1200 inspected cells are empty; this is sample-only."
+        },
+        {
+          "name": "Duplicate rows",
+          "status": "pass",
+          "detail": "0 identical rows in the inspected sample; primary-key uniqueness was not inferred."
+        },
+        {
+          "name": "Requested time coverage",
+          "status": "unknown",
+          "detail": "0 of 200 rows with parseable time values have interval overlap with 2000-01-01 to 2000-12-31. This bounded sample may omit later or other records; non-overlap does not reject the full dataset. Some observations are coarser than the requested grain; finer coverage has not been established. Requested temporal grain: day (explicit). Observed temporal grain: year. Sample time intervals span 1952-01-01 to 2007-12-31 in 200 of 200 rows using year. These observations do not establish full dataset coverage."
+        },
+        {
+          "name": "Requested geography",
+          "status": "unknown",
+          "detail": "No requested geographic constraint."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "Official R package documentation covering provenance, observation intervals, dimensions and measurement units",
+          "url": "https://jennybc.github.io/gapminder/reference/gapminder.html"
+        },
+        {
+          "label": "Public CSV inspected through Firecrawl, showing the required columns and consecutive observations in 1997 and 2002",
+          "url": "https://raw.githubusercontent.com/jstaf/gapminder/master/gapminder/gapminder.csv"
+        }
+      ],
+      "license": "Unknown",
+      "limitations": [
+        "Sample checks do not verify the complete dataset.",
+        "The documented five-year observation interval cannot support daily analysis from 2000-01-01 through 2000-12-31.",
+        "The documented observation sequence excludes 2000. The CSV has a year field but no daily date field.",
+        "The CSV inspection was truncated. Whole-file completeness and equivalence to the documented R table were not independently verified."
+      ],
+      "sample_row_count": 200
+    }
+  ],
+  "events": [
+    {
+      "timestamp": "2026-12-30T16:00:13.555875+00:00",
+      "stage": "interpret",
+      "message": "Question requirements recorded before discovery. These model-inferred mappings remain reviewable assumptions.",
+      "provider": "DatasetFit",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 11598.57
+    },
+    {
+      "timestamp": "2026-12-30T16:00:14.752260+00:00",
+      "stage": "connect",
+      "message": "Produck initialized; actual search/execute schemas loaded.",
+      "provider": "Produck",
+      "tool": "tools/list",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T16:00:23.458572+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 8706.2
+    },
+    {
+      "timestamp": "2026-12-30T16:00:26.184034+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 2725.37
+    },
+    {
+      "timestamp": "2026-12-30T16:00:35.623916+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 9439.81
+    },
+    {
+      "timestamp": "2026-12-30T16:00:38.271294+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 2647.19
+    },
+    {
+      "timestamp": "2026-12-30T16:00:44.984193+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 6712.84
+    },
+    {
+      "timestamp": "2026-12-30T16:00:48.988642+00:00",
+      "stage": "discover",
+      "message": "Application independently verified route metadata.",
+      "provider": "Produck",
+      "tool": "search/getRoute",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T16:00:53.390922+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 8406.68
+    },
+    {
+      "timestamp": "2026-12-30T16:01:01.334758+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 7943.29
+    },
+    {
+      "timestamp": "2026-12-30T16:01:03.810969+00:00",
+      "stage": "discover",
+      "message": "Application independently verified route metadata.",
+      "provider": "Produck",
+      "tool": "search/getRoute",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T16:01:08.346210+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 7011.36
+    },
+    {
+      "timestamp": "2026-12-30T16:01:21.361207+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 13013.66
+    },
+    {
+      "timestamp": "2026-12-30T16:01:24.592387+00:00",
+      "stage": "research",
+      "message": "Router call failed; bounded recovery may be attempted.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "error",
+      "duration_ms": 3226.94
+    },
+    {
+      "timestamp": "2026-12-30T16:01:40.837490+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 16237.83
+    },
+    {
+      "timestamp": "2026-12-30T16:01:44.893912+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 4055.49
+    },
+    {
+      "timestamp": "2026-12-30T16:02:06.195820+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 21298.05
+    },
+    {
+      "timestamp": "2026-12-30T16:02:09.427357+00:00",
+      "stage": "sample",
+      "message": "Public sample inspected.",
+      "provider": "DatasetFit",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 3224.29
+    }
+  ],
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "model_calls": 8,
+    "mcp_calls": 8,
+    "sample_fetches": 1,
+    "cost_usd": null,
+    "token_usage_source": "partial_provider_reports",
+    "produck_credits": null,
+    "token_usage_complete": false,
+    "multi_service_verified": true,
+    "model_backend": "codex",
+    "model_call_count_scope": "planner_invocations",
+    "known_input_tokens": 108934,
+    "known_output_tokens": 1479,
+    "verified_provider_ids": [
+      "exa",
+      "firecrawl"
+    ]
+  },
+  "error": null,
+  "analysis_contract": {
+    "source": "model_inferred",
+    "fields": [
+      {
+        "concept": "country",
+        "columns": [
+          "country",
+          "country_name"
+        ],
+        "kind": "text"
+      },
+      {
+        "concept": "year",
+        "columns": [
+          "year",
+          "Year"
+        ],
+        "kind": "number"
+      },
+      {
+        "concept": "life expectancy",
+        "columns": [
+          "lifeExp",
+          "life_expectancy"
+        ],
+        "kind": "number"
+      },
+      {
+        "concept": "GDP per capita",
+        "columns": [
+          "gdpPercap",
+          "gdp_per_capita"
+        ],
+        "kind": "number"
+      }
+    ],
+    "time_grain": "day",
+    "date_columns": [
+      "date",
+      "year"
+    ],
+    "geography_columns": [
+      "country",
+      "country_name"
+    ],
+    "notes": [
+      "Daily country-level observations are required from 2000-01-01 through 2000-12-31.",
+      "A year field alone cannot establish daily resolution. Verify the observation interval and whether 2000 is represented.",
+      "Compare the standard Gapminder CSV with source documentation across multiple relevant services, including measurement units.",
+      "Do not substitute another dataset, interpolate observations, or invent daily rows."
+    ]
+  },
+  "service_receipts": [
+    {
+      "route_id": "exa:post:/search",
+      "provider_id": "exa",
+      "http_status": 200,
+      "duration_ms": 2216,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 200,
+      "duration_ms": 1124,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 502,
+      "duration_ms": 1484,
+      "router_succeeded": false,
+      "succeeded": false,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The MCP/router envelope did not establish successful execution."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 200,
+      "duration_ms": 997,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    }
+  ]
+}

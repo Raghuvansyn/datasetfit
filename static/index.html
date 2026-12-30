@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>DatasetFit — Find data that answers the question</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-label="DatasetFit home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Dataset<span>Fit</span><span class="beta">LAB</span></a>
+    <nav aria-label="Main"><a href="#evidence-lab">Evidence lab</a><a href="#workspace">Workspace</a></nav>
+    <div class="connection" id="connection" role="status"><span class="status-dot"></span><span id="connection-text">Checking connection</span></div>
+  </header>
+
+  <main id="main">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span class="tiny-rule"></span> DATA DISCOVERY, WITH A REALITY CHECK</p>
+        <h1 id="page-title">The right data.<br><em>Before the deep dive.</em></h1>
+        <p class="intro-copy">Turn a research question into an evidence-backed dataset shortlist. Check the actual sample. Know what fits—and what doesn’t.</p>
+      </div>
+      <aside class="method-note" id="method">
+        <span class="note-number">01 / 03</span>
+        <h2>A source is a starting point.<br>A checked sample is evidence.</h2>
+        <ol class="method-list"><li><b>Discover</b><span>Find relevant sources through Produck.</span></li><li><b>Inspect</b><span>Check structure, coverage, and missing fields.</span></li><li><b>Decide</b><span>Export the evidence and a data loader.</span></li></ol>
+      </aside>
+    </section>
+
+    <section id="evidence-lab" class="evidence-lab" aria-labelledby="evidence-lab-title">
+      <div class="evidence-lab-heading"><div><p class="mini-label">REAL RUNS, CAPTURED FOR REVIEW</p><h2 id="evidence-lab-title">Evidence lab</h2></div><p>Two questions. Two useful kinds of evidence.<br>Explore the receipts before starting your own audit.</p></div>
+      <div class="proof-grid">
+        <article class="proof-card proof-observed"><div class="proof-topline"><span class="proof-index">CASE 01 / BIKE DEMAND</span><span class="proof-tag">Daily dates observed</span></div><h3>A sample worth investigating</h3><p class="proof-description">A real bike-demand audit inspected 200 rows and used Exa + Firecrawl. Daily dates were observed in the bounded sample.</p><div class="grain-comparison" aria-label="Requested daily data; daily dates observed in the sample"><div><span>REQUESTED</span><strong>Daily</strong></div><span class="comparison-symbol" aria-hidden="true">→</span><div><span>OBSERVED SAMPLE</span><strong>Daily dates</strong></div></div><a class="proof-link" href="/?run=a323adc79cc949be8bf87c51a3b569a8#results"><span>Replay captured live audit<small>No new API calls</small></span><span aria-hidden="true">↗</span></a></article>
+        <article class="proof-card proof-mismatch"><div class="proof-topline"><span class="proof-index">CASE 02 / GAPMINDER</span><span class="proof-tag">Daily request unsupported</span></div><h3>A useful reason to stop</h3><p class="proof-description">The source documents observations every five years. The captured audit also records recovery from a real Firecrawl HTTP 502.</p><div class="grain-comparison" aria-label="Requested daily data; source documentation describes observations every five years"><div><span>REQUESTED</span><strong>Daily</strong></div><span class="comparison-symbol" aria-hidden="true">≠</span><div><span>SOURCE DOCUMENTATION</span><strong>Every 5 years</strong></div></div><a class="proof-link" href="/?run=449a9b1b38024e25ab15b0aac87e6de6#results"><span>Replay captured live audit<small>No new API calls</small></span><span aria-hidden="true">↗</span></a></article>
+      </div>
+      <p class="proof-footnote">These are saved real audits, not fixture demos or fresh live runs. Sample observations and source documentation have different evidentiary limits.</p>
+    </section>
+
+    <section id="workspace" class="workspace" aria-labelledby="workspace-title">
+      <div class="section-heading"><div><span class="section-number">01</span><h2 id="workspace-title">Define the question</h2></div><span class="section-aside">A little context makes a better match.</span></div>
+      <div class="workspace-grid">
+        <form id="audit-form" class="brief-panel">
+          <label for="question" class="field-label">What are you trying to find out? <span>Required</span></label>
+          <textarea id="question" name="question" rows="3" minlength="8" maxlength="2000" required placeholder="For example: How has urban air quality changed across major Indian cities since 2020?"></textarea>
+          <div class="field-row three-fields">
+            <div><label class="field-label" for="region">Geography</label><input id="region" name="region" maxlength="150" placeholder="e.g. India"></div>
+            <div><label class="field-label" for="start-date">From</label><input id="start-date" name="start_date" type="date"></div>
+            <div><label class="field-label" for="end-date">To</label><input id="end-date" name="end_date" type="date"></div>
+          </div>
+          <div class="requirement-fields"><div><label class="field-label" for="columns">Fields you need <span>Optional</span></label><input id="columns" name="required_columns" maxlength="1000" placeholder="city, date, PM2.5 — separate with commas"></div><div><label class="field-label" for="time-grain">Time resolution <span>Optional</span></label><select id="time-grain" name="time_grain"><option value="unspecified">Not specified</option><option value="day">Daily</option><option value="month">Monthly</option><option value="year">Yearly</option></select></div></div>
+          <p class="field-hint">We’ll distinguish observed sample data from source claims and unknowns.</p>
+          <div class="form-footer"><button class="button primary" id="run-button" type="submit" disabled><span>Run live audit</span><span aria-hidden="true">↗</span></button><button class="button secondary" id="demo-button" type="button">Try sample demo <span aria-hidden="true">→</span></button></div>
+          <p id="configuration-note" class="configuration-note" hidden>Live audits need a Produck API key and either a configured local Codex login or model API credentials on the server. The sample demo works without them.</p>
+          <p class="demo-disclosure">Sample demo uses built-in fixtures. It makes no live API calls.</p>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </form>
+        <aside class="deliverable-panel">
+          <div class="mini-label">YOUR RESEARCH KIT</div>
+          <h3>Less searching.<br>More certainty.</h3>
+          <div class="kit-item"><span class="kit-icon" aria-hidden="true">≋</span><div><strong>A checked shortlist</strong><p>Up to three candidates with clear fit decisions.</p></div></div>
+          <div class="kit-item"><span class="kit-icon" aria-hidden="true">↗</span><div><strong>Evidence you can follow</strong><p>Source links, validation checks, and explicit gaps.</p></div></div>
+          <div class="kit-item"><span class="kit-icon" aria-hidden="true">&lt;/&gt;</span><div><strong>A practical next step</strong><p>A downloadable report and source loader.</p></div></div>
+          <div class="router-note"><span class="status-dot"></span><span>Service discovery & execution<br><b>Powered by Produck MCP</b></span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="results-title" hidden>
+      <div class="section-heading"><div><span class="section-number">02</span><h2 id="results-title">The evidence, inspected</h2></div><span id="run-status" class="badge unknown">Waiting</span></div>
+      <div id="demo-banner" class="demo-banner" hidden><strong>Sample demonstration</strong><span>These candidates and checks are built-in fixtures, not live research results.</span></div>
+      <div id="replay-banner" class="replay-banner" hidden><strong id="replay-title">Captured audit replay</strong><span id="replay-note"></span></div>
+      <div class="run-overview"><div><p class="mini-label" id="run-label">AUDIT SUMMARY</p><h3 id="run-question"></h3><p id="run-summary" class="run-summary" aria-live="polite"></p></div><div class="download-actions"><a id="report-download" class="button secondary" hidden download>Report <span aria-hidden="true">↓</span></a><a id="loader-download" class="button primary" hidden download>Data loader <span aria-hidden="true">↓</span></a></div></div>
+      <section id="analysis-contract" class="analysis-contract" aria-labelledby="contract-title" hidden><div class="contract-heading"><h3 id="contract-title">Question interpreted before discovery</h3><span id="contract-source" class="contract-source"></span></div><p id="contract-review" class="contract-review">AI interpretation — review these requirements</p><p class="contract-caution">This interpretation proposes what to check. It does not establish that the suggested fields capture the question’s meaning.</p><ul id="contract-fields" class="contract-fields"></ul><dl id="contract-context" class="contract-context"></dl><ul id="contract-notes" class="contract-notes"></ul></section>
+      <div id="run-error" class="run-error" role="alert" hidden></div>
+      <p class="scope-note">Fit decisions describe inspected samples. They do not establish full-dataset coverage, provenance, or fitness for every use.</p>
+      <div id="pending-state" class="pending-state"><span class="working-orbit" aria-hidden="true"></span><div><h3>Following the evidence</h3><p>The agent is discovering sources and checking their data. Activity appears below as it happens.</p></div></div>
+      <div id="candidates" class="candidate-grid"></div>
+      <div id="empty-results" class="empty-results" hidden><h3>No verified candidates yet.</h3><p>Try a more specific question or review the execution log for unavailable sources.</p></div>
+      <div class="run-details">
+        <section class="timeline-panel" aria-labelledby="timeline-title"><div class="panel-heading"><h3 id="timeline-title">Execution trail</h3><span id="event-count">0 events</span></div><ol id="timeline" class="timeline"></ol><p id="timeline-empty" class="subtle">Waiting for the first event.</p></section>
+        <section class="usage-panel" aria-labelledby="usage-title"><div class="panel-heading"><h3 id="usage-title">Usage, made visible</h3><span>THIS RUN</span></div><dl id="usage-metrics" class="usage-metrics"></dl><p id="usage-note" class="usage-note">Tokens come from model responses when available. Produck credits and model costs are separate; an unmeasured value is shown as “—”.</p><div id="provider-evidence" class="provider-evidence" hidden><h4 id="provider-verification" class="provider-verification"></h4><ul id="verified-providers" class="verified-providers" aria-label="Verified providers"></ul><p id="provider-evidence-note" class="usage-note"></p></div></section>
+      </div>
+    </section>
+    <footer><span class="footer-wordmark">DatasetFit</span><span>Discovery is a hypothesis. Verification is the work.</span><a href="#workspace">Back to workspace ↑</a></footer>
+  </main>
+</body>
+</html>

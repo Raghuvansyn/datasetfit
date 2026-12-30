@@ -1,0 +1,52 @@
+# Validation record — 30 December 2026
+
+## Passed
+
+- 83 backend tests covering the engine, HTTP contract, data boundaries, usage, local planner isolation, controlled route execution, provider-receipt evidence, and exported live-parser consistency.
+- Frontend JavaScript syntax and referenced HTML element checks.
+- Desktop Chrome: open local page → Try sample demo → completed run with three distinct outcomes → expand sample table.
+- Chromium DevTools at 320-, 390-, and 768-pixel CSS widths: inspected the saved audit, result cards, and sample table. These are viewport and touch-emulation checks, not physical-device testing.
+- At 320 pixels, input/date fields stacked within the viewport, the saved Gapminder replay button opened the results, and the result heading and status badge fit. A touch-emulated horizontal drag across the expanded sample table reached the rightmost `gdpPercap` column without scrolling the whole page sideways. Starting **Try sample demo** completed the fixture run and cleared the saved-replay banner.
+- At 768 pixels, the header, introduction, three-column date/form layout, and two-card comparison fit within the viewport.
+- In-process HTTP checks: report and loader downloads; actual execution of the exported fixture loader produces the expected rows without network access.
+- Missing live credentials produce a clear 409 and create no live run.
+- Mocked provider errors do not expose raw secret-bearing text.
+- Failed, cancelled, or partially reported model calls invalidate complete token totals while preserving known subtotals.
+- Malformed/truncated CSV and JSON, missing or colliding headers, sparse JSON, numeric zeroes, boolean values, long strings, and nested values have regression coverage.
+- Public-fetch checks cover private/mixed DNS, unsafe redirects, malformed URLs, byte caps, and remaining timeout before TLS.
+
+Tests used an isolated Python 3.13 environment with MCP 2.4.1, FastAPI 0.170.6, and Uvicorn 0.58.0. Demo and mocked tests made no real model or Produck calls.
+
+For publication, a separate clean source copy was tested in a newly created Python 3.13 virtual environment. Dependencies were downloaded from PyPI using `requirements-lock.txt`; `pip check` found no broken requirements. All 83 backend tests passed with an empty process environment except `PATH` and bytecode suppression. The copied frontend passed `node --check static/app.js`, and the portable launcher passed `zsh -n`. This check reused neither the development virtual environment nor private credentials and made no model or Produck calls.
+
+Separate authorized live checks passed: Produck authentication and tool discovery; public GitHub, Exa, and Firecrawl provider execution; and a tool-free structured planning call using the existing Codex ChatGPT login. [Manual provider receipts](evidence/manual-live-checks.json) retain the initial Exa HTTP 502 as well as three subsequent HTTP 200 responses. These checks are not themselves a complete autonomous application run.
+
+## Completed autonomous live audit
+
+Run `d8ad2813b5634dd6858049832b9a98f4` completed on December 30, 2026, at approximately 21:01 IST. It used six local Codex planner invocations, seven MCP calls including route verification, three successful provider executions across Exa and Firecrawl, and one public sample download. The deterministic validator inspected 200 rows and six columns, found all five required fields, and found no empty cells or duplicate rows within that sample. Full-dataset suitability and licensing remain unverified.
+
+The exported Python loader was executed against the real public CSV. It returned 200 rows with all six columns, and its first five rows exactly matched the app's saved preview. It embeds the same bounded parser as the app. The completed run, provider receipts, report, and loader are saved under `evidence/`.
+
+The browser displayed the completed live audit and verified both providers. Per-run model cost and Produck credit use remain unmeasured.
+
+## Readiness improvements and additional real runs
+
+The latest code adds a reviewable question contract before discovery, sample field/type checks, day/month/year precision, conservative geographic matching, exact original-brief preservation, and loader detection of missing previously observed columns. Offline tests include a complete mocked HTTP-502 recovery sequence and refusal to invent success when all providers fail. Compatible year/month fields no longer override a precise date; conflicting time columns are treated as ambiguous.
+
+Two additional autonomous runs used Exa and Firecrawl through Produck, with public receipts saved in [readiness-acceptance.json](evidence/readiness-acceptance.json):
+
+- **Bike demand** (`f5758fdd3168465990d14087a93ca0fa`): found a real public UCI Bike Sharing CSV mirror, inspected 200 rows and 16 columns, and found all five explicitly requested fields. Its first question interpretation failed validation, so semantic mapping and the nonstandard `dteday` date column remained unverified. This is a recorded limitation, not a fully passing interpretation test. Seven planner invocations and seven MCP calls; known input 71,737 and output 1,261 tokens.
+- **Gapminder daily mismatch** (`449a9b1b38024e25ab15b0aac87e6de6`): recorded the question contract before discovery, found the four requested columns, and distinguished yearly observations from the requested daily resolution. Source documentation describes five-year intervals and no 2000 observations. The deterministic sample check correctly avoided asserting whole-dataset absence solely from the first 200 rows. The agent encountered a real Firecrawl HTTP 502, retried within the budget, and obtained HTTP 200; both receipts are retained. Eight planner invocations and eight MCP calls; known input 108,934 and output 1,479 tokens.
+
+The corrected interpretation prompt passed a separate tool-free check and then a **full bike-demand recheck** (`a323adc79cc949be8bf87c51a3b569a8`). That run recorded five question concepts before discovery, verified Exa and Firecrawl, and validated daily `dteday` observations across all 200 inspected rows (January 1–July 19, 2011). All five explicit fields were present. It used seven planner invocations, seven MCP calls, one sample fetch, and reported known subtotals of 73,624 input and 1,437 output tokens. The first failed interpretation remains preserved as historical evidence; the recheck is separate. See [recheck record](evidence/bike-demand-recheck.json) and [report](evidence/bike-demand-recheck-report.md). Desktop Chrome confirmed the new interpretation panel, restored original dates/fields/time resolution, distinct model assumptions, and real recovery trail.
+
+Both new exported loaders were executed against the real public CSV sources. Each returned 200 rows, reproduced all five saved preview rows and column names, and retained the exact original brief. See [loader verification](evidence/readiness-loader-verification.json).
+
+## Still unverified
+
+- Hosted model API compatibility (the local Codex planner is tested separately).
+- Reproducibility across a wider variety of unfamiliar questions; current live coverage spans two dataset families.
+- Full-dataset coverage and source licensing/provenance beyond the observed evidence.
+- Physical iOS/Android devices, deployed authentication, persistent storage, and concurrent multi-user behavior.
+
+The current prototype is useful for reviewing the workflow and deterministic validator. Synthetic fixtures must not be presented as live research or hackathon integration evidence.

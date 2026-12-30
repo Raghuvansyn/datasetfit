@@ -1,0 +1,84 @@
+[
+  {
+    "case": "bike-demand",
+    "run_id": "f5758fdd3168465990d14087a93ca0fa",
+    "status": "completed",
+    "validation_version": 2,
+    "error": null,
+    "contract_recorded": false,
+    "candidates": [
+      {
+        "name": "UCI Bike Sharing Dataset \u2014 day.csv",
+        "fit": "partial",
+        "rows": 200,
+        "time_check": {
+          "name": "Requested time coverage",
+          "status": "unknown",
+          "detail": "Requested time coverage remains unknown. Requested temporal grain: day (explicit). No valid ISO day/timestamp, YYYY-MM month, or YYYY year values were observed in recognized time columns."
+        }
+      }
+    ],
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "model_calls": 7,
+      "mcp_calls": 7,
+      "sample_fetches": 1,
+      "cost_usd": null,
+      "token_usage_source": "partial_provider_reports",
+      "produck_credits": null,
+      "token_usage_complete": false,
+      "multi_service_verified": true,
+      "model_backend": "codex",
+      "model_call_count_scope": "planner_invocations",
+      "known_input_tokens": 71737,
+      "known_output_tokens": 1261,
+      "verified_provider_ids": [
+        "exa",
+        "firecrawl"
+      ]
+    }
+  },
+  {
+    "case": "gapminder-daily-limits",
+    "run_id": "449a9b1b38024e25ab15b0aac87e6de6",
+    "status": "completed",
+    "validation_version": 2,
+    "error": null,
+    "contract_recorded": true,
+    "candidates": [
+      {
+        "name": "Gapminder standard country-level table",
+        "fit": "partial",
+        "rows": 200,
+        "time_check": {
+          "name": "Requested time coverage",
+          "status": "unknown",
+          "detail": "0 of 200 rows with parseable time values have interval overlap with 2000-01-01 to 2000-12-31. This bounded sample may omit later or other records; non-overlap does not reject the full dataset. Some observations are coarser than the requested grain; finer coverage has not been established. Requested temporal grain: day (explicit). Observed temporal grain: year. Sample time intervals span 1952-01-01 to 2007-12-31 in 200 of 200 rows using year. These observations do not establish full dataset coverage."
+        }
+      }
+    ],
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "model_calls": 8,
+      "mcp_calls": 8,
+      "sample_fetches": 1,
+      "cost_usd": null,
+      "token_usage_source": "partial_provider_reports",
+      "produck_credits": null,
+      "token_usage_complete": false,
+      "multi_service_verified": true,
+      "model_backend": "codex",
+      "model_call_count_scope": "planner_invocations",
+      "known_input_tokens": 108934,
+      "known_output_tokens": 1479,
+      "verified_provider_ids": [
+        "exa",
+        "firecrawl"
+      ]
+    }
+  }
+]
