@@ -19,6 +19,8 @@ Tests used an isolated Python 3.13 environment with MCP 2.4.1, FastAPI 0.170.6, 
 
 For publication, a separate clean source copy was tested in a newly created Python 3.13 virtual environment. Dependencies were downloaded from PyPI using `requirements-lock.txt`; `pip check` found no broken requirements. All 83 backend tests passed with an empty process environment except `PATH` and bytecode suppression. The copied frontend passed `node --check static/app.js`, and the portable launcher passed `zsh -n`. This check reused neither the development virtual environment nor private credentials and made no model or Produck calls.
 
+The lock was subsequently checked on an actual Python 3.11.15 interpreter in a fresh macOS ARM64 virtual environment. The original `rpds-py==2026.12.2` pin requires Python 3.12, so the corrected lock selects `rpds-py==2026.9.1` for Python 3.11 and retains `2026.12.2` for Python 3.12 or later. All other pins are unchanged. A clean install from the corrected lock succeeded, `pip check` found no broken requirements, and all 83 backend tests passed (9 engine tests and 74 additional tests). These were offline tests with no model or Produck calls; this local Python 3.11 result does not substitute for a completed Linux GitHub Actions run.
+
 Separate authorized live checks passed: Produck authentication and tool discovery; public GitHub, Exa, and Firecrawl provider execution; and a tool-free structured planning call using the existing Codex ChatGPT login. [Manual provider receipts](evidence/manual-live-checks.json) retain the initial Exa HTTP 502 as well as three subsequent HTTP 200 responses. These checks are not themselves a complete autonomous application run.
 
 ## Completed autonomous live audit
