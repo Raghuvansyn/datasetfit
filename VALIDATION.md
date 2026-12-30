@@ -74,3 +74,11 @@ The bike-demand recheck, Gapminder daily-limit, and Delhi Markdown reports were 
 - Physical iOS/Android devices, deployed authentication, persistent storage, and concurrent multi-user behavior.
 
 The current prototype is useful for reviewing the workflow and deterministic validator. Synthetic fixtures must not be presented as live research or hackathon integration evidence.
+
+## Form clarity and fresh-audit flow
+
+Technical backend information now lives inside a collapsed native **Setup details** disclosure, with a short availability status outside. **Start a new audit** clears all question/filter fields, resets time resolution, hides previous results and errors, removes the saved-run URL parameter, and focuses the question field. It makes no network request and does not change saved evidence. The button is disabled while an audit is active.
+
+All **10 frontend behavior tests** pass, including the four existing cases and six additional reset/setup cases. They cover preservation of unrelated URL parameters and frozen saved snapshots, empty fields and cleared download links, edited resubmission, busy protection, and configured Codex/API, missing configuration, and unreachable-server states. JavaScript syntax and whitespace checks pass. The backend remains at 96 tests; the GitHub workflow runs the complete backend and frontend suites on Python 3.11 and 3.13.
+
+Desktop Chrome verified that the Delhi replay clears to an empty focused question field, accepts a different question, removes the replay URL, and hides results. Setup details expanded and collapsed correctly. At a 320-pixel emulated viewport, the reset button fits and the setup explanation wraps within the form. These checks started no live research or model/provider call.

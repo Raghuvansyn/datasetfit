@@ -12,6 +12,6 @@ Captured autonomous audits show distinct outcomes. Bike demand has 200 inspected
 
 Results include sample rows, source references, unresolved assumptions, execution history, token usage, and downloadable reports and Python loaders. Loaders share the bounded parser, retain the original brief, and detect missing previously observed columns. Captured audits can be replayed without credentials; replay is not a fresh live run, and the separate fixture demo is synthetic.
 
-The current version passes 96 backend tests on Python 3.11 and 3.13 locally, plus four frontend behavior tests. The verified local planner uses a supported Codex login; a separate API adapter is unverified. DatasetFit is a local prototype: 200 sampled rows cannot establish complete coverage, meaning, licensing, or causality. Its output helps an analyst decide what the evidence supports and what remains unknown.
+The current version passes 96 backend tests on Python 3.11 and 3.13 locally, plus ten frontend behavior tests. The verified local planner uses a supported Codex login; a separate API adapter is unverified. DatasetFit is a local prototype: 200 sampled rows cannot establish complete coverage, meaning, licensing, or causality. Its output helps an analyst decide what the evidence supports and what remains unknown.
 
 [Judging guide](JUDGING_GUIDE.md) · [Live evidence and limitations](VALIDATION.md)

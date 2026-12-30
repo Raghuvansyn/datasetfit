@@ -39,8 +39,9 @@ function badge(status, labels = statusLabels) {
 }
 function setBusy(value) {
   busy = value;
-  $('run-button').disabled = value || health?.ready === false;
-  $('demo-button').disabled = value;
+  $('run-button').disabled = value || health?.ready !== true;
+  $('demo-button').disabled = value || health?.server_unavailable === true;
+  $('new-audit-button').disabled = value;
   $('run-button').querySelector('span').textContent = value ? 'Audit in progress' : 'Run live audit';
   $('audit-form').setAttribute('aria-busy', String(value));
 }
@@ -67,23 +68,50 @@ async function checkHealth() {
     health = await request('/api/health');
     $('connection-text').textContent = health.ready ? 'Live mode configured' : 'Sample demo available';
     $('connection').className = `connection ${health.ready ? 'ready' : ''}`;
-    $('configuration-note').hidden = health.ready !== false && health.model_backend !== 'codex';
+    $('availability-message').textContent = health.ready ? 'Live audits are configured on this computer.' : 'Live audits need setup. You can still try the sample demo.';
     if (!health.ready) {
       const modelMissing = health.model_backend === 'codex' ? 'the local Codex CLI with an existing login' : 'model API credentials and a model name (or the local Codex backend)';
       const missing = [!health.produck_configured && 'a Produck API key', !health.model_configured && modelMissing].filter(Boolean);
       $('configuration-note').textContent = `Live audits need ${missing.length ? missing.join(' and ') : 'valid service configuration'} configured on the server. The sample demo works without them.`;
     } else if (health.model_backend === 'codex') {
-      $('configuration-note').textContent = 'Live planning uses the local Codex CLI and your existing ChatGPT login. A separate model API key is not required for this backend. Authentication is checked when the audit runs.';
+      $('configuration-note').textContent = 'Live planning uses the local Codex CLI and the ChatGPT login configured on the computer running DatasetFit. A separate model API key is not required for this backend. Authentication is checked when an audit runs.';
+    } else {
+      $('configuration-note').textContent = 'Live planning uses the model API configured on the DatasetFit server. Produck provides tool discovery and execution. Credentials stay on the server; authentication is checked when an audit runs.';
     }
     if (!busy) setBusy(false);
   } catch {
     $('connection-text').textContent = 'Server unavailable';
     $('connection').className = 'connection unavailable';
-    health = { ready: false };
-    $('configuration-note').hidden = false;
+    health = { ready: false, server_unavailable: true };
+    $('availability-message').textContent = 'Server unavailable. Reconnect to run an audit or sample demo.';
     $('configuration-note').textContent = 'The app server is unavailable. Start the DatasetFit backend to run a live audit or sample demo.';
     if (!busy) setBusy(false);
   }
+}
+function startNewAudit() {
+  if (busy) return;
+  ++generation;
+  clearTimeout(pollTimer);
+  pollTimer = null;
+  activeRunId = null;
+  viewingSavedRun = false;
+  for (const id of ['question', 'region', 'start-date', 'end-date', 'columns']) $(id).value = '';
+  $('time-grain').value = 'unspecified';
+  $('form-error').textContent = '';
+  $('form-error').hidden = true;
+  renderRun({ status: 'pending', candidates: [], events: [], usage: {} });
+  $('results').hidden = true;
+  $('run-question').textContent = '';
+  $('run-summary').textContent = '';
+  $('replay-note').textContent = '';
+  $('pending-state').hidden = true;
+  setBusy(false);
+  const location = new URL(window.location.href);
+  location.searchParams.delete('run');
+  location.hash = 'workspace';
+  window.history.replaceState(null, '', location);
+  $('workspace').scrollIntoView({ behavior: 'auto', block: 'start' });
+  $('question').focus({ preventScroll: true });
 }
 function readBrief(mode) {
   return {
@@ -126,6 +154,7 @@ async function startRun(mode) {
     if (!['completed', 'partial', 'failed'].includes(result.status)) schedulePoll(thisGeneration);
     else setBusy(false);
   } catch (error) {
+    if (generation !== thisGeneration) return;
     $('run-status').replaceWith(Object.assign(badge('failed'), { id: 'run-status' }));
     $('run-error').textContent = error.message; $('run-error').hidden = false; $('pending-state').hidden = true;
     $('run-summary').textContent = 'The audit could not start. No result is being presented as verified.';
@@ -182,6 +211,7 @@ function schedulePoll(thisGeneration) {
       if (['completed', 'partial', 'failed'].includes(run.status)) setBusy(false);
       else schedulePoll(thisGeneration);
     } catch (error) {
+      if (generation !== thisGeneration) return;
       $('run-error').textContent = `Status check interrupted: ${error.message} The backend may still be working.`;
       $('run-error').hidden = false;
       $('pending-state').hidden = true;
@@ -372,6 +402,7 @@ function renderUsage(usage) {
 }
 $('audit-form').addEventListener('submit', (event) => { event.preventDefault(); startRun('live'); });
 $('demo-button').addEventListener('click', () => startRun('demo'));
+$('new-audit-button').addEventListener('click', startNewAudit);
 window.addEventListener('pagehide', () => { generation++; clearTimeout(pollTimer); });
 checkHealth();
 loadRunFromLocation();

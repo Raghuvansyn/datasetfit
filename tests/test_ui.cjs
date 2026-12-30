@@ -45,7 +45,8 @@ function run(overrides = {}) {
     next_steps_notice: 'Next steps are derived from recorded checks; no fresh inspection was performed.', ...overrides };
 }
 
-function harness({ savedRun = run(), query = `?run=${savedId}`, post } = {}) {
+function harness({ savedRun = run(), query = `?run=${savedId}`, post,
+  health = { ready: true, produck_configured: true, model_configured: true, model_backend: 'api' }, healthError = null, healthStatus = 200 } = {}) {
   const elements = new Map();
   const timers = new Set();
   const calls = [];
@@ -55,7 +56,7 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post } = {}) {
   class Element {
     constructor(tag) {
       this.tagName = tag.toUpperCase(); this.children = []; this._text = ''; this.className = '';
-      this.hidden = false; this.value = ''; this.attributes = {}; this.listeners = new Map();
+      this.hidden = false; this.disabled = false; this.open = false; this.value = ''; this.defaultValue = ''; this.attributes = {}; this.listeners = new Map();
     }
     get textContent() { return this._text + this.children.map((child) => child.textContent).join(''); }
     set textContent(value) { this._text = String(value); this.children = []; }
@@ -65,6 +66,7 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post } = {}) {
     replaceChildren(...children) { this._text = ''; this.children = children; }
     replaceWith(replacement) { elements.set(this.id, replacement); }
     setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] ?? (typeof this[name] === 'string' ? this[name] : null); }
     removeAttribute(name) { delete this.attributes[name]; delete this[name]; }
     addEventListener(type, listener) {
       if (!this.listeners.has(type)) this.listeners.set(type, []);
@@ -78,16 +80,29 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post } = {}) {
     querySelector(tag) { return walk(this).find((element) => element !== this && element.tagName === tag.toUpperCase()) || null; }
     reportValidity() { return true; }
     scrollIntoView() { this.scrolledIntoView = true; }
+    focus() { document.activeElement = this; }
+    reset() {
+      for (const element of elements.values()) {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName)) element.value = element.defaultValue;
+      }
+    }
   }
 
   for (const match of html.matchAll(/<([a-z][a-z0-9]*)\b([^>]*\bid="([^"]+)"[^>]*)>/gi)) {
     const element = new Element(match[1]); element.id = match[3];
     element.hidden = /\bhidden(?:\s|=|$)/.test(match[2]);
+    element.disabled = /\bdisabled(?:\s|=|$)/.test(match[2]);
+    element.open = /\bopen(?:\s|=|$)/.test(match[2]);
+    element.type = match[2].match(/\btype="([^"]+)"/)?.[1] || '';
+    element.defaultValue = match[2].match(/\bvalue="([^"]*)"/)?.[1] || '';
+    element.value = element.defaultValue;
     elements.set(element.id, element);
   }
   elements.get('time-grain').value = 'unspecified';
+  elements.get('time-grain').defaultValue = 'unspecified';
   elements.get('run-button').append(new Element('span'));
   const document = {
+    activeElement: null,
     getElementById(id) {
       assert.ok(elements.has(id), `The script referenced a missing HTML id: ${id}`);
       return elements.get(id);
@@ -113,7 +128,10 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post } = {}) {
     async fetch(url, options = {}) {
       const call = { path: String(url), method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : null };
       calls.push(call);
-      if (call.path === '/api/health' && call.method === 'GET') return response({ ready: true, produck_configured: true, model_configured: true, model_backend: 'api' });
+      if (call.path === '/api/health' && call.method === 'GET') {
+        if (healthError) throw healthError;
+        return response(health, healthStatus);
+      }
       if (call.path === `/api/runs/${savedId}` && call.method === 'GET') return response(savedRun);
       if (call.path === '/api/runs' && call.method === 'POST' && post) return response(await post(call.body));
       failures.push(call);
@@ -123,6 +141,8 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post } = {}) {
   vm.runInContext(appSource, context, { filename: 'static/app.js' });
   return {
     calls, failures, element: (id) => document.getElementById(id),
+    get location() { return new URL(window.location.href); },
+    get focusedElement() { return document.activeElement; },
     dispatch(id, event) { return document.getElementById(id).dispatch(event); },
     dispose() { windowListeners.get('pagehide')?.(); for (const timer of timers) clearTimeout(timer); },
   };
@@ -219,3 +239,107 @@ test('an invalid replay link never starts or fetches an audit', async (t) => {
   assert.match(ui.element('form-error').textContent, /saved-run link is invalid/);
   assert.deepEqual(ui.failures, []);
 });
+
+test('Start a new audit clears the saved example locally, preserves unrelated URL state, and permits an edited submission', async (t) => {
+  const saved = freeze(run({ mode: 'demo', status: 'partial', error: 'One sample was unavailable.', candidates: [candidate({
+    columns: ['date', 'temperature'], sample_rows: [{ date: '2024-01-01', temperature: 18 }], next_steps: [advice()]
+  })] }));
+  const before = JSON.stringify(saved);
+  const posted = [];
+  const ui = harness({ savedRun: saved, query: `?campaign=judge&run=${savedId}&view=compact&campaign=second`,
+    post: (body) => { posted.push(body); return run({ id: 'd'.repeat(32), question: body.question, request: body }); } });
+  t.after(() => ui.dispose()); await tick();
+
+  assert.equal(ui.element('new-audit-button').type, 'button', 'Reset must not implicitly submit the form.');
+  assert.equal(ui.element('new-audit-button').disabled, false);
+  assert.equal(ui.element('replay-banner').hidden, false);
+  assert.equal(ui.element('demo-banner').hidden, false);
+  assert.equal(ui.element('run-error').hidden, false);
+  assert.ok(ui.element('report-download').getAttribute('href'));
+  assert.ok(ui.element('loader-download').getAttribute('href'));
+  // Produce a real form validation error without starting an audit.
+  ui.element('start-date').value = '2024-02-01';
+  ui.dispatch('audit-form', 'submit');
+  assert.equal(ui.element('form-error').hidden, false);
+  const beforeResetCalls = ui.calls.length;
+
+  ui.dispatch('new-audit-button', 'click');
+  for (const id of ['question', 'region', 'start-date', 'end-date', 'columns']) assert.equal(ui.element(id).value, '', `${id} should start blank.`);
+  assert.equal(ui.element('time-grain').value, 'unspecified');
+  for (const id of ['results', 'replay-banner', 'demo-banner', 'next-steps-notice', 'form-error', 'run-error']) assert.equal(ui.element(id).hidden, true, `${id} should not retain visible prior state.`);
+  for (const id of ['next-steps-notice', 'form-error', 'run-error']) assert.equal(ui.element(id).textContent, '');
+  assert.equal(ui.element('candidates').children.length, 0);
+  for (const id of ['report-download', 'loader-download']) {
+    assert.equal(ui.element(id).hidden, true);
+    assert.equal(ui.element(id).getAttribute('href'), null, 'Old downloads must not remain attached to a fresh question.');
+  }
+  assert.equal(ui.location.searchParams.has('run'), false);
+  assert.deepEqual(ui.location.searchParams.getAll('campaign'), ['judge', 'second']);
+  assert.equal(ui.location.searchParams.get('view'), 'compact');
+  assert.equal(ui.location.hash, '#workspace');
+  assert.equal(ui.focusedElement, ui.element('question'));
+  await tick();
+  assert.equal(ui.calls.length, beforeResetCalls, 'Reset must not fetch, replay, or submit any audit.');
+  assert.equal(JSON.stringify(saved), before);
+
+  ui.element('question').value = 'Which datasets contain monthly rainfall observations?';
+  ui.dispatch('audit-form', 'submit');
+  await tick();
+  assert.equal(posted.length, 1);
+  assert.equal(posted[0].question, 'Which datasets contain monthly rainfall observations?');
+  assert.equal(posted[0].mode, 'live');
+  assert.equal(posted[0].region, '');
+  assert.equal(posted[0].time_grain, 'unspecified');
+  assert.equal(ui.element('results').hidden, false);
+  assert.equal(ui.element('replay-banner').hidden, true);
+  assert.equal(ui.location.searchParams.get('run'), 'd'.repeat(32));
+  assert.deepEqual(ui.failures, []);
+});
+
+test('Start a new audit is disabled while a requested audit is busy and cannot discard it', async (t) => {
+  let finish;
+  const ui = harness({ query: '', post: (body) => new Promise((resolve) => { finish = () => resolve(run({ id: 'e'.repeat(32), mode: body.mode })); }) });
+  t.after(() => ui.dispose()); await tick();
+  ui.dispatch('demo-button', 'click');
+  assert.equal(ui.element('new-audit-button').disabled, true);
+  const question = ui.element('question').value;
+  const calls = ui.calls.length;
+  // Also exercise the handler's guard directly, beyond the native disabled control.
+  ui.dispatch('new-audit-button', 'click');
+  assert.equal(ui.element('question').value, question);
+  assert.equal(ui.element('results').hidden, false);
+  assert.equal(ui.calls.length, calls);
+  finish(); await tick();
+  assert.equal(ui.element('new-audit-button').disabled, false);
+  assert.equal(ui.element('run-question').textContent, run().question);
+  assert.deepEqual(ui.failures, []);
+});
+
+for (const scenario of [
+  { name: 'configured Codex', health: { ready: true, produck_configured: true, model_configured: true, model_backend: 'codex', codex_configured: true }, ready: true, detail: /Codex/i, availability: /ready|available|configured/i },
+  { name: 'configured API', health: { ready: true, produck_configured: true, model_configured: true, model_backend: 'api' }, ready: true, detail: /API|model/i, availability: /ready|available|configured/i },
+  { name: 'missing configuration', health: { ready: false, produck_configured: false, model_configured: false, model_backend: 'api' }, ready: false, detail: /key|configur|setup|credential/i, availability: /demo|replay|setup|configur/i },
+  { name: 'unreachable server', healthError: new TypeError('Connection unavailable'), ready: false, detail: /server|connect|unavailable/i, availability: /unavailable|offline|cannot|could not|server|connect/i }
+]) {
+  test(`Setup details stays collapsed and availability stays concise for ${scenario.name}`, async (t) => {
+    const ui = harness({ query: '', health: scenario.health, healthError: scenario.healthError });
+    t.after(() => ui.dispose()); await tick();
+    const setup = ui.element('setup-details');
+    assert.equal(setup.tagName, 'DETAILS');
+    assert.equal(setup.open, false);
+    const markup = html.match(/<details\b([^>]*\bid="setup-details"[^>]*)>([\s\S]*?)<\/details>/i);
+    assert.ok(markup, 'Setup must use a native details element.');
+    assert.doesNotMatch(markup[1], /\bopen(?:\s|=|$)/);
+    assert.match(markup[2], /id="configuration-note"/);
+    assert.doesNotMatch(markup[2], /id="availability-message"/, 'The brief availability status must stay outside the collapsed details.');
+    assert.match(ui.element('configuration-note').textContent, scenario.detail);
+    const availability = ui.element('availability-message');
+    assert.equal(availability.hidden, false);
+    assert.match(availability.textContent, scenario.availability);
+    assert.ok(availability.textContent.length <= 160, 'Availability should be a short status, not setup instructions.');
+    assert.doesNotMatch(availability.textContent, /Codex|MODEL_|API key|ChatGPT login/i);
+    assert.equal(ui.element('run-button').disabled, !scenario.ready);
+    assert.deepEqual(ui.calls.map(({ path, method }) => [path, method]), [['/api/health', 'GET']]);
+    assert.deepEqual(ui.failures, []);
+  });
+}

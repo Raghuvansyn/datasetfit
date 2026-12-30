@@ -44,6 +44,7 @@
       <div class="section-heading"><div><span class="section-number">01</span><h2 id="workspace-title">Define the question</h2></div><span class="section-aside">A little context makes a better match.</span></div>
       <div class="workspace-grid">
         <form id="audit-form" class="brief-panel">
+          <div class="brief-toolbar"><button class="button secondary" id="new-audit-button" type="button">Start a new audit <span aria-hidden="true">↺</span></button></div>
           <label for="question" class="field-label">What are you trying to find out? <span>Required</span></label>
           <textarea id="question" name="question" rows="3" minlength="8" maxlength="2000" required placeholder="For example: How has urban air quality changed across major Indian cities since 2020?"></textarea>
           <div class="field-row three-fields">
@@ -54,7 +55,8 @@
           <div class="requirement-fields"><div><label class="field-label" for="columns">Fields you need <span>Optional</span></label><input id="columns" name="required_columns" maxlength="1000" placeholder="city, date, PM2.5 — separate with commas"></div><div><label class="field-label" for="time-grain">Time resolution <span>Optional</span></label><select id="time-grain" name="time_grain"><option value="unspecified">Not specified</option><option value="day">Daily</option><option value="month">Monthly</option><option value="year">Yearly</option></select></div></div>
           <p class="field-hint">We’ll distinguish observed sample data from source claims and unknowns.</p>
           <div class="form-footer"><button class="button primary" id="run-button" type="submit" disabled><span>Run live audit</span><span aria-hidden="true">↗</span></button><button class="button secondary" id="demo-button" type="button">Try sample demo <span aria-hidden="true">→</span></button></div>
-          <p id="configuration-note" class="configuration-note" hidden>Live audits need a Produck API key and either a configured local Codex login or model API credentials on the server. The sample demo works without them.</p>
+          <p id="availability-message" class="availability-message" role="status">Checking live audit availability…</p>
+          <details id="setup-details" class="setup-details"><summary>Setup details</summary><p id="configuration-note" class="configuration-note">Live audits need a Produck API key and either a configured local Codex login or model API credentials on the server. The sample demo works without them.</p></details>
           <p class="demo-disclosure">Sample demo uses built-in fixtures. It makes no live API calls.</p>
           <p id="form-error" class="form-error" role="alert" hidden></p>
         </form>

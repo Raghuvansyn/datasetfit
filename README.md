@@ -59,6 +59,8 @@ These are suggestions to review, not completed repairs. Displaying them makes no
 
 The app caps research rounds, MCP calls, elapsed time, bytes, rows, and columns. It validates public sample URLs and redirects, blocks private network destinations, and never executes downloaded data as code. [Implementation details](BACKEND_NOTES.md).
 
+Use **Start a new audit** to clear the example, its filters, and displayed results, then type your own dataset question. This only resets the workspace; it does not delete saved audits or start a request. **Setup details** is collapsed by default and explains the configured model backend when opened. The short status above it shows whether live audits are configured.
+
 ## Configure a new live audit
 
 Create a Produck router API key using the [official quickstart](https://agentic.tryproduck.com/quickstart). The optional coding plugin is separate from the application's MCP integration.
@@ -84,7 +86,7 @@ node --check static/app.js
 node --test tests/test_ui.cjs
 ```
 
-Node is needed for the frontend checks. The current version passed **96 backend tests on both Python 3.11 and 3.13 locally**, plus **4 frontend behavior tests** and JavaScript syntax checks. The [GitHub Actions workflow](https://github.com/Raghuvansyn/datasetfit/actions/workflows/tests.yml) runs the same checks on both Python versions; follow that link for the latest CI status. See the [validation record](VALIDATION.md) for each recorded check's scope. Tests use fixtures and mocks: no credentials, real model requests, or provider credits. The [workflow configuration](.github/workflows/tests.yml) installs dependencies over the network; its tests do not call live services.
+Node is needed for the frontend checks. The current version passed **96 backend tests on both Python 3.11 and 3.13 locally**, plus **10 frontend behavior tests** and JavaScript syntax checks. The [GitHub Actions workflow](https://github.com/Raghuvansyn/datasetfit/actions/workflows/tests.yml) runs the same checks on both Python versions; follow that link for the latest CI status. See the [validation record](VALIDATION.md) for each recorded check's scope. Tests use fixtures and mocks: no credentials, real model requests, or provider credits. The [workflow configuration](.github/workflows/tests.yml) installs dependencies over the network; its tests do not call live services.
 
 Model tokens come from reported usage. Missing totals stay unknown; known input/output counts are labeled partial when measurements are incomplete. Costs and Produck credits are not inferred from tokens.
 
