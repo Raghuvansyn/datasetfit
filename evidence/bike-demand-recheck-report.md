@@ -6,6 +6,8 @@ Can I build a daily bike-rental demand model from the UCI Bike Sharing day.csv d
 
 Yes, UCI's documentation supports building a daily rental-count model using all five requested fields. Exa located a direct public CSV mirror, and Firecrawl retrieved UCI's official documentation. Full date coverage, mirror equivalence and weather scaling remain independently unverified. Prospective forecasting requires predictors available at prediction time.
 
+Next-step advice: Suggested next steps are advice derived from recorded checks, not new findings. No new inspection or service call was made to produce them. The original brief is unchanged; any proposed change to the question requires your choice.
+
 ## Original brief
 
 ```json
@@ -123,6 +125,13 @@ Limitations:
 - The direct CSV is a third-party mirror. Its contents and equivalence to UCI's archive have not been independently verified.
 - Check the complete file for all 731 distinct consecutive dates from 2011-01-01 through 2012-12-31, duplicates, missing values and required columns. A bounded sample cannot establish complete coverage.
 - Weather scaling is documentation-based. UCI qualifies the temperature formula as hourly, leaving its precise daily application unresolved. The underlying wind-speed unit is unspecified in the retrieved documentation.
+
+### What can I do instead?
+
+- **Verify units, provenance, and complete coverage** (Preserves the original question). Passing sample checks do not establish complete analytical suitability. Review documented units and definitions, source provenance and licensing, and coverage beyond the bounded sample. Confirm that the observations support the intended comparison or prediction before building on them. No full-dataset verification has been performed by this advice.
+  - Recorded check: Parseable sample [pass]: Inspected 200 rows and 16 columns.
+  - Recorded check: Required columns [pass]: All explicitly requested columns are present in the inspected sample.
+  - Recorded check: Requested time coverage [pass]: 200 of 200 rows with unambiguous time values have interval overlap with 2011-01-01 to 2012-12-31. Requested temporal grain: day (explicit). Observed temporal grain: day. Sample time intervals span 2011-01-01 to 2011-07-19 in 200 of 200 rows using dteday. These observations do not establish full dataset coverage.
 
 ## Verified service receipts
 

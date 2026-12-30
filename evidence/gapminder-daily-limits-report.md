@@ -6,6 +6,8 @@ Could the standard public Gapminder table support DAILY country-level life expec
 
 No. The standard Gapminder table contains all four requested columns, but its documented observations occur every five years from 1952 through 2007. The sequence jumps from 1997 to 2002, excluding 2000 entirely. Daily country-level analysis for 2000 is unsupported. Exa discovery and Firecrawl inspection of the CSV and package documentation produced consistent evidence. Full-file validation was not performed.
 
+Next-step advice: Suggested next steps are advice derived from recorded checks, not new findings. No new inspection or service call was made to produce them. The original brief is unchanged; any proposed change to the question requires your choice.
+
 ## Original brief
 
 ```json
@@ -109,6 +111,15 @@ Limitations:
 - The documented five-year observation interval cannot support daily analysis from 2000-01-01 through 2000-12-31.
 - The documented observation sequence excludes 2000. The CSV has a year field but no daily date field.
 - The CSV inspection was truncated. Whole-file completeness and equivalence to the documented R table were not independently verified.
+
+### What can I do instead?
+
+- **Keep the daily question** (Preserves the original question). The recorded time check has not established the finer resolution the question needs. Preserve the original question and source restrictions. Check whether permitted sources provide observations at the requested resolution; if they do not, report that limitation. Changing the permitted source or dataset requires your explicit choice. Verify timestamp definitions and actual sampling frequency; interpolation would not create newly observed measurements.
+  - Recorded check: Requested time coverage [unknown]: 0 of 200 rows with parseable time values have interval overlap with 2000-01-01 to 2000-12-31. This bounded sample may omit later or other records; non-overlap does not reject the full dataset. Some observations are coarser than the requested grain; finer coverage has not been established. Requested temporal grain: day (explicit). Observed temporal grain: year. Sample time intervals span 1952-01-01 to 2007-12-31 in 200 of 200 rows using year. These observations do not establish full dataset coverage.
+- **Consider comparisons at documented observation times** (Explicitly changes the question). A different question may be possible if you choose to use the source's documented observation times. First confirm the actual observation times and sampling frequency from source documentation. If useful for your purpose, explicitly revise the brief to compare those observations and run a new audit. Year precision alone does not establish annual sampling or any regular interval.
+  - Recorded check: Requested time coverage [unknown]: 0 of 200 rows with parseable time values have interval overlap with 2000-01-01 to 2000-12-31. This bounded sample may omit later or other records; non-overlap does not reject the full dataset. Some observations are coarser than the requested grain; finer coverage has not been established. Requested temporal grain: day (explicit). Observed temporal grain: year. Sample time intervals span 1952-01-01 to 2007-12-31 in 200 of 200 rows using year. These observations do not establish full dataset coverage.
+- **Inspect a sample focused on the requested dates and places** (Preserves the original question). The recorded checks do not establish the requested time or geographic coverage. Verify the time and geographic column definitions, then obtain a filtered or representative sample for the requested dates and places and inspect it. Missing matches in a bounded sample do not rule out the complete dataset; do not change the requested coverage silently.
+  - Recorded check: Requested time coverage [unknown]: 0 of 200 rows with parseable time values have interval overlap with 2000-01-01 to 2000-12-31. This bounded sample may omit later or other records; non-overlap does not reject the full dataset. Some observations are coarser than the requested grain; finer coverage has not been established. Requested temporal grain: day (explicit). Observed temporal grain: year. Sample time intervals span 1952-01-01 to 2007-12-31 in 200 of 200 rows using year. These observations do not establish full dataset coverage.
 
 ## Verified service receipts
 

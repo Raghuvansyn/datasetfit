@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from engine import event, make_loader, new_run, report_markdown, run_demo
 from mcp_gateway import configuration, live_run, model_ready, ready
+from next_steps import enrich_run
 
 ROOT = Path(__file__).resolve().parent
 RUNS: dict[str, dict] = {}
@@ -131,7 +132,7 @@ async def create_run(request: RunRequest):
     task = asyncio.create_task(execute_run(run, payload))
     TASKS.add(task)
     task.add_done_callback(TASKS.discard)
-    return run
+    return enrich_run(run)
 
 
 def get_run(run_id: str) -> dict:
@@ -151,8 +152,7 @@ def get_run(run_id: str) -> dict:
                             and isinstance(saved.get("candidates"), list)
                             and isinstance(saved.get("events"), list)
                             and isinstance(saved.get("usage"), dict)):
-                        RUNS[run_id] = saved
-                        break
+                        return saved
             except (OSError, UnicodeError, json.JSONDecodeError):
                 pass
     if run_id not in RUNS:
@@ -162,7 +162,7 @@ def get_run(run_id: str) -> dict:
 
 @app.get("/api/runs/{run_id}")
 def run_status(run_id: str):
-    return get_run(run_id)
+    return enrich_run(get_run(run_id))
 
 
 @app.get("/api/runs/{run_id}/report")

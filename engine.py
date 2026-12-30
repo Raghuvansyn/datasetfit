@@ -17,6 +17,7 @@ import uuid
 from safe_fetch import FetchError, fetch_public
 from coverage_checks import coverage_checks
 from fit_contract import check_contract
+from next_steps import enrich_run
 
 MAX_ROWS = 200
 MAX_COLUMNS = 60
@@ -117,6 +118,7 @@ def validate_candidate(raw: dict, request: dict, sample: dict | None = None, con
                                  "detail": text(raw.get("claims"), 650) or "No corroborated metadata supplied."})
     candidate["limitations"].extend(text(item, 250) for item in bounded_list(raw.get("limitations"), 3))
     if sample is None:
+        candidate["checks"].append({"name": "Parseable sample", "status": "unknown", "detail": "No sample was inspected."})
         return candidate
     try:
         columns, rows = parse_sample(sample["body"], text(raw.get("format"), 10), sample.get("truncated", False))
@@ -210,7 +212,9 @@ async def inspect_live_candidates(run: dict, request: dict, raw_candidates: list
 
 
 def report_markdown(run: dict) -> str:
+    run = enrich_run(run)
     lines = ["# DatasetFit report", "", f"Mode: **{run['mode']}** | Status: **{run['status']}**", "", run["question"], "", run["summary"], ""]
+    lines += ["Next-step advice: " + run["next_steps_notice"], ""]
     if run.get("request"):
         lines += ["## Original brief", "", "```json", json.dumps(run["request"], indent=2, ensure_ascii=False), "```", ""]
     if run.get("analysis_contract"):
@@ -219,6 +223,12 @@ def report_markdown(run: dict) -> str:
         lines += [f"## {candidate['name']}", "", f"Fit: {candidate['fit']}. {candidate['reason']}", "", f"Source: {candidate['source_url'] or 'Unknown'}", f"Data: {candidate['url'] or 'Unknown'}", f"Published license statement (not legal clearance): {candidate['license']}", ""]
         lines += [f"- {check['name']} [{check['status']}]: {check['detail']}" for check in candidate["checks"]]
         lines += ["", "Limitations:"] + [f"- {item}" for item in candidate["limitations"]] + [""]
+        lines += ["### What can I do instead?", ""]
+        for step in candidate["next_steps"]:
+            choice = "Explicitly changes the question" if step["changes_question"] else "Preserves the original question"
+            lines += [f"- **{step['title']}** ({choice}). {step['reason']} {step['action']}"]
+            lines += [f"  - Recorded check: {item['check']} [{item['status']}]: {item['detail']}" for item in step["evidence"]]
+        lines += [""]
     if run.get("service_receipts"):
         lines += ["## Verified service receipts", "", "```json", json.dumps(run["service_receipts"], indent=2), "```", ""]
     lines += ["## Usage", "", json.dumps(run["usage"], indent=2), "", "Unknown token or credit values are not zero. Sample-level checks cannot establish full dataset suitability."]

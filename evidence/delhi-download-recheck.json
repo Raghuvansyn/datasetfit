@@ -1,0 +1,321 @@
+{
+  "kind": "separate_bounded_download_and_sample_inspection",
+  "started_at_utc": "2026-12-30T19:12:20.532172+00:00",
+  "duration_seconds": 0.426,
+  "original_run_id": "cd11d3da3d4444a2a9478a4ae0505288",
+  "original_run_status": "partial",
+  "request": {
+    "question": "Can I compare daily PM2.5 air pollution in Delhi between January and June 2019, and identify how many valid daily observations each month provides?",
+    "region": "Delhi",
+    "start_date": "2019-01-01",
+    "end_date": "2019-06-30",
+    "required_columns": [],
+    "time_grain": "day",
+    "mode": "live"
+  },
+  "analysis_contract": {
+    "source": "model_inferred",
+    "fields": [
+      {
+        "concept": "Observation date",
+        "columns": [
+          "date",
+          "observation_date",
+          "measurement_date",
+          "datetime",
+          "timestamp",
+          "day"
+        ],
+        "kind": "date"
+      },
+      {
+        "concept": "PM2.5 concentration",
+        "columns": [
+          "PM2.5",
+          "pm2_5",
+          "pm25",
+          "pm2.5_concentration",
+          "daily_pm25",
+          "pm25_mean"
+        ],
+        "kind": "number"
+      },
+      {
+        "concept": "Location",
+        "columns": [
+          "city",
+          "location",
+          "region",
+          "district",
+          "station",
+          "site"
+        ],
+        "kind": "text"
+      }
+    ],
+    "time_grain": "day",
+    "date_columns": [
+      "date",
+      "observation_date",
+      "measurement_date",
+      "datetime",
+      "timestamp",
+      "day"
+    ],
+    "geography_columns": [
+      "city",
+      "location",
+      "region",
+      "district",
+      "station",
+      "site"
+    ],
+    "notes": [
+      "Cover Delhi from January 1 through June 30, 2019, inclusive, using local calendar days.",
+      "Verify that PM2.5 concentrations use consistent units and comparable daily aggregation methods.",
+      "If multiple monitoring stations report per day, establish a consistent method for deriving a Delhi-wide daily value.",
+      "Count distinct days with valid PM2.5 values in each month, excluding missing values and invalid readings according to documented quality criteria."
+    ]
+  },
+  "scope": "Local fetch and deterministic inspection of the original discovered URL. This is not another autonomous agent or Produck MCP run and does not change the original captured attempt.",
+  "calls": {
+    "sample_fetches": 1,
+    "model_calls": 0,
+    "mcp_calls": 0
+  },
+  "fetch": {
+    "url": "https://raw.githubusercontent.com/adityarc19/aqi-india/refs/heads/main/city_day.csv",
+    "truncated": true,
+    "content_type": "text/plain; charset=utf-8"
+  },
+  "downloaded_bytes": 262144,
+  "candidate": {
+    "id": "9c93838f9cfb",
+    "name": "Air Quality Data in India (2015–2020) — city_day.csv",
+    "url": "https://github.com/adityarc19/aqi-india/raw/refs/heads/main/city_day.csv",
+    "source_url": "https://github.com/adityarc19/aqi-india",
+    "fit": "partial",
+    "fit_scope": "inspected_sample",
+    "reason": "Sample checks completed against the listed requirements. Meaning, units, complete coverage, and provenance still need review.",
+    "columns": [
+      "City",
+      "Date",
+      "PM2.5",
+      "PM10",
+      "NO",
+      "NO2",
+      "NOx",
+      "NH3",
+      "CO",
+      "SO2",
+      "O3",
+      "Benzene",
+      "Toluene",
+      "Xylene",
+      "AQI",
+      "AQI_Bucket"
+    ],
+    "sample_rows": [
+      {
+        "City": "Ahmedabad",
+        "Date": "2015-01-01",
+        "PM2.5": "",
+        "PM10": "",
+        "NO": "0.92",
+        "NO2": "18.22",
+        "NOx": "17.15",
+        "NH3": "",
+        "CO": "0.92",
+        "SO2": "27.64",
+        "O3": "133.36",
+        "Benzene": "0.0",
+        "Toluene": "0.02",
+        "Xylene": "0.0",
+        "AQI": "",
+        "AQI_Bucket": ""
+      },
+      {
+        "City": "Ahmedabad",
+        "Date": "2015-01-02",
+        "PM2.5": "",
+        "PM10": "",
+        "NO": "0.97",
+        "NO2": "15.69",
+        "NOx": "16.46",
+        "NH3": "",
+        "CO": "0.97",
+        "SO2": "24.55",
+        "O3": "34.06",
+        "Benzene": "3.68",
+        "Toluene": "5.5",
+        "Xylene": "3.77",
+        "AQI": "",
+        "AQI_Bucket": ""
+      },
+      {
+        "City": "Ahmedabad",
+        "Date": "2015-01-03",
+        "PM2.5": "",
+        "PM10": "",
+        "NO": "17.4",
+        "NO2": "19.3",
+        "NOx": "29.7",
+        "NH3": "",
+        "CO": "17.4",
+        "SO2": "29.07",
+        "O3": "30.7",
+        "Benzene": "6.8",
+        "Toluene": "16.4",
+        "Xylene": "2.25",
+        "AQI": "",
+        "AQI_Bucket": ""
+      },
+      {
+        "City": "Ahmedabad",
+        "Date": "2015-01-04",
+        "PM2.5": "",
+        "PM10": "",
+        "NO": "1.7",
+        "NO2": "18.48",
+        "NOx": "17.97",
+        "NH3": "",
+        "CO": "1.7",
+        "SO2": "18.59",
+        "O3": "36.08",
+        "Benzene": "4.43",
+        "Toluene": "10.14",
+        "Xylene": "1.0",
+        "AQI": "",
+        "AQI_Bucket": ""
+      },
+      {
+        "City": "Ahmedabad",
+        "Date": "2015-01-05",
+        "PM2.5": "",
+        "PM10": "",
+        "NO": "22.1",
+        "NO2": "21.42",
+        "NOx": "37.76",
+        "NH3": "",
+        "CO": "22.1",
+        "SO2": "39.33",
+        "O3": "39.31",
+        "Benzene": "7.01",
+        "Toluene": "18.89",
+        "Xylene": "2.78",
+        "AQI": "",
+        "AQI_Bucket": ""
+      }
+    ],
+    "checks": [
+      {
+        "name": "Published claims",
+        "status": "unknown",
+        "detail": "No corroborated metadata supplied."
+      },
+      {
+        "name": "Parseable sample",
+        "status": "pass",
+        "detail": "Inspected 200 rows and 16 columns."
+      },
+      {
+        "name": "Required columns",
+        "status": "unknown",
+        "detail": "No explicit column names were requested; parseability alone cannot establish relevance."
+      },
+      {
+        "name": "Question requirement: Observation date",
+        "status": "pass",
+        "detail": "Model-inferred mapping for Observation date: observed column Date. 200 of 200 nonempty sample values are parseable ISO date, month, or year values. This checks value format, not requested time coverage or granularity."
+      },
+      {
+        "name": "Question requirement: PM2.5 concentration",
+        "status": "pass",
+        "detail": "Model-inferred mapping for PM2.5 concentration: observed column PM2.5. 169 of 169 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+      },
+      {
+        "name": "Question requirement: Location",
+        "status": "pass",
+        "detail": "Model-inferred mapping for Location: observed column City. 200 nonempty sample values were observed. Their semantic meaning and analytical suitability remain unverified."
+      },
+      {
+        "name": "Missing values",
+        "status": "partial",
+        "detail": "549 of 3200 inspected cells are empty; this is sample-only."
+      },
+      {
+        "name": "Duplicate rows",
+        "status": "pass",
+        "detail": "0 identical rows in the inspected sample; primary-key uniqueness was not inferred."
+      },
+      {
+        "name": "Requested time coverage",
+        "status": "unknown",
+        "detail": "0 of 200 rows with unambiguous time values have interval overlap with 2019-01-01 to 2019-06-30. This bounded sample may omit later or other records; non-overlap does not reject the full dataset. Requested temporal grain: day (explicit). Observed temporal grain: day. Sample time intervals span 2015-01-01 to 2015-07-19 in 200 of 200 rows using Date. These observations do not establish full dataset coverage."
+      },
+      {
+        "name": "Requested geography",
+        "status": "unknown",
+        "detail": "No exact normalized region match was observed in City. This bounded sample may omit relevant places; absence does not reject the full dataset. Geographic aliases and substrings were not inferred."
+      }
+    ],
+    "evidence": [
+      {
+        "label": "Repository description and Kaggle provenance",
+        "url": "https://github.com/adityarc19/aqi-india"
+      },
+      {
+        "label": "CSV file metadata and raw download link",
+        "url": "https://github.com/adityarc19/aqi-india/blob/main/city_day.csv"
+      }
+    ],
+    "license": "Unknown",
+    "limitations": [
+      "Sample checks do not verify the complete dataset.",
+      "Download was capped at 256 KiB; only complete CSV lines were inspected."
+    ],
+    "sample_row_count": 200,
+    "next_steps": [
+      {
+        "id": "inspect-representative-sample",
+        "title": "Inspect a sample focused on the requested dates and places",
+        "reason": "The recorded checks do not establish the requested time or geographic coverage.",
+        "action": "Verify the time and geographic column definitions, then obtain a filtered or representative sample for the requested dates and places and inspect it. Missing matches in a bounded sample do not rule out the complete dataset; do not change the requested coverage silently.",
+        "evidence": [
+          {
+            "check": "Requested time coverage",
+            "status": "unknown",
+            "detail": "0 of 200 rows with unambiguous time values have interval overlap with 2019-01-01 to 2019-06-30. This bounded sample may omit later or other records; non-overlap does not reject the full dataset. Requested temporal grain: day (explicit). Observed temporal grain: day. Sample time intervals span 2015-01-01 to 2015-07-19 in 200 of 200 rows using Date. These observations do not establish full dataset coverage."
+          },
+          {
+            "check": "Requested geography",
+            "status": "unknown",
+            "detail": "No exact normalized region match was observed in City. This bounded sample may omit relevant places; absence does not reject the full dataset. Geographic aliases and substrings were not inferred."
+          }
+        ],
+        "changes_question": false
+      },
+      {
+        "id": "investigate-missing-duplicates",
+        "title": "Investigate missing cells and repeated rows",
+        "reason": "The recorded sample contains missing cells or repeated rows that need interpretation.",
+        "action": "Check the source's observation unit, identifiers, missing-value definitions, and extraction process. Establish the cause before choosing a cleaning rule; do not automatically drop duplicates or impute missing values. Validate any chosen transformation separately.",
+        "evidence": [
+          {
+            "check": "Missing values",
+            "status": "partial",
+            "detail": "549 of 3200 inspected cells are empty; this is sample-only."
+          }
+        ],
+        "changes_question": false
+      }
+    ]
+  },
+  "monthly_delhi_observation_counts": null,
+  "limitations": [
+    "The original download failure was not reproduced by the later bounded checks; its exact cause is unconfirmed.",
+    "Only the first bounded sample is inspected. An absent requested place or date does not prove absence from the complete dataset.",
+    "This diagnostic neither filters nor downloads the complete source and does not compute Delhi monthly counts.",
+    "Dataset licensing, PM2.5 units, station aggregation and complete coverage remain unverified."
+  ]
+}

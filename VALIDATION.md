@@ -21,6 +21,8 @@ For publication, a separate clean source copy was tested in a newly created Pyth
 
 The lock was subsequently checked on an actual Python 3.11.15 interpreter in a fresh macOS ARM64 virtual environment. The original `rpds-py==2026.12.2` pin requires Python 3.12, so the corrected lock selects `rpds-py==2026.9.1` for Python 3.11 and retains `2026.12.2` for Python 3.12 or later. All other pins are unchanged. A clean install from the corrected lock succeeded, `pip check` found no broken requirements, and all 83 backend tests passed (9 engine tests and 74 additional tests). These were offline tests with no model or Produck calls; this local Python 3.11 result does not substitute for a completed Linux GitHub Actions run.
 
+The subsequent [GitHub Actions run 52804220538](https://github.com/Raghuvansyn/datasetfit/actions/runs/52804220538) completed successfully on commit `d6ba55b4e0a7f5e85ab24b07bcd7896a52d08719`. Both Linux jobs, Python 3.11 and 3.13, passed all 83 backend tests and frontend syntax checks. This is the published baseline before the next-step-advice extension; its passing result must not be attributed to later, untested changes.
+
 Separate authorized live checks passed: Produck authentication and tool discovery; public GitHub, Exa, and Firecrawl provider execution; and a tool-free structured planning call using the existing Codex ChatGPT login. [Manual provider receipts](evidence/manual-live-checks.json) retain the initial Exa HTTP 502 as well as three subsequent HTTP 200 responses. These checks are not themselves a complete autonomous application run.
 
 ## Completed autonomous live audit
@@ -44,10 +46,30 @@ The corrected interpretation prompt passed a separate tool-free check and then a
 
 Both new exported loaders were executed against the real public CSV sources. Each returned 200 rows, reproduced all five saved preview rows and column names, and retained the exact original brief. See [loader verification](evidence/readiness-loader-verification.json).
 
+## Held-out Delhi air-quality attempt
+
+The project team froze the [original brief](evidence/delhi-air-quality-brief.json) before discovery: “Can I compare daily PM2.5 air pollution in Delhi between January and June 2019, and identify how many valid daily observations each month provides?” The explicit request retained Delhi, January 1–June 30, 2019, daily resolution, and no supplied column names. This is a previously untested project-team brief, not external user feedback.
+
+The first live attempt, [`cd11d3da3d4444a2a9478a4ae0505288`](evidence/run-cd11d3da3d4444a2a9478a4ae0505288.json), finished **partial**. It found an Air Quality India 2015–2020 `city_day.csv` candidate and verified Exa and Firecrawl execution, with four HTTP 200 provider receipts. The direct public sample download failed or timed out, and a Kaggle page yielded no useful extraction. No sample rows were inspected. Delhi PM2.5 coverage and valid daily-observation counts per month remain unverified; no successful analysis or complete coverage is claimed. See the [original report](evidence/delhi-air-quality-report.md).
+
+The attempt used eight planner invocations, eight MCP calls, and one sample-fetch attempt. Reported subtotals were 92,868 input and 1,259 output tokens; complete token totals remain unknown. Search/scrape success is distinct from successful dataset inspection.
+
+Two later bounded downloads of the same discovered URL succeeded without changing the fetcher or question. The first diagnostic took approximately 0.97 seconds and did not persist the fetched bytes. The [separately saved local sample recheck](evidence/delhi-download-recheck.json) took approximately 0.426 seconds, fetched the 256 KiB limit, and parsed 200 rows with 16 columns from that truncated prefix. Saved preview city values are Ahmedabad. The recorded time-coverage check spans January 1–July 19, 2015 across the 200 inspected rows. There were 169 nonempty numeric PM2.5 values and 549 empty cells across the 3,200 inspected cells. These figures describe the prefix, not Delhi or the requested 2019 period.
+
+The original partial run remains unchanged. The two later download checks were local diagnostics, not new agent/MCP runs; neither used a model or MCP call. The saved diagnostic records its own single sample-fetch call. The reason for the original download failure is unconfirmed, and permanent source unavailability is not established. Delhi coverage stays unknown and monthly counts remain null. The resulting advice is to inspect a representative sample and investigate missing values/duplicates, not to infer absent Delhi records from the observed prefix.
+
+## Next-step advice validation
+
+The advice extension was visually reviewed in Chromium: a two-column advice layout at 768 pixels, single-column layouts at 390 and 320 pixels, and the supporting-check disclosure opened at 320 pixels. The sole-candidate desktop layout was corrected to use the available width. Opening the Delhi Evidence lab card showed **PARTIAL RESULTS**, no loader link, inspectable download advice, and saved usage. These observations are browser viewport checks, not physical-device validation. Switching the new feature view to the fixture demo was not rechecked in this browser review; the existing Node and API demo tests cover that behavior.
+
+After adding deterministic advice and the source-restriction regression, the full local suite passed on both Python 3.11 and 3.13: **96 backend tests** per interpreter (9 engine tests and 87 additional tests), plus **4 frontend behavior tests** and JavaScript syntax validation. The added checks cover grounded advice, preservation of permitted sources, explicit question changes, unchanged historical snapshots, no automatic provider calls, and safe rendering. These results are local; the earlier linked GitHub Actions baseline covers the previous 83-test version.
+
+The bike-demand recheck, Gapminder daily-limit, and Delhi Markdown reports were regenerated with the current report renderer to include deterministic advice. Their original run JSON snapshots were not changed. The added report advice is derived from recorded checks and is not evidence of another live run.
+
 ## Still unverified
 
 - Hosted model API compatibility (the local Codex planner is tested separately).
-- Reproducibility across a wider variety of unfamiliar questions; current live coverage spans two dataset families.
+- Reproducibility across a wider variety of unfamiliar questions. Autonomous sample inspection succeeded for two dataset families; the third live research attempt encountered a download failure, and later local inspection did not establish its requested geography or period.
 - Full-dataset coverage and source licensing/provenance beyond the observed evidence.
 - Physical iOS/Android devices, deployed authentication, persistent storage, and concurrent multi-user behavior.
 

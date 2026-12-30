@@ -1,0 +1,14 @@
+{
+  "frozen_at_utc": "2026-12-30T19:06:05.542501+00:00",
+  "selected_by": "Project team; realistic new evaluation question, not an external user testimonial",
+  "purpose": "Evaluate an unfamiliar dataset family without changing the question after seeing results. Sample limits and uncertainty remain part of the outcome.",
+  "request": {
+    "question": "Can I compare daily PM2.5 air pollution in Delhi between January and June 2019, and identify how many valid daily observations each month provides?",
+    "region": "Delhi",
+    "start_date": "2019-01-01",
+    "end_date": "2019-06-30",
+    "required_columns": [],
+    "time_grain": "day",
+    "mode": "live"
+  }
+}

@@ -1,0 +1,347 @@
+{
+  "id": "cd11d3da3d4444a2a9478a4ae0505288",
+  "status": "partial",
+  "mode": "live",
+  "validation_version": 2,
+  "request": {
+    "question": "Can I compare daily PM2.5 air pollution in Delhi between January and June 2019, and identify how many valid daily observations each month provides?",
+    "region": "Delhi",
+    "start_date": "2019-01-01",
+    "end_date": "2019-06-30",
+    "required_columns": [],
+    "time_grain": "day",
+    "mode": "live"
+  },
+  "question": "Can I compare daily PM2.5 air pollution in Delhi between January and June 2019, and identify how many valid daily observations each month provides?",
+  "summary": "One promising public city-level daily CSV was found. Its reported 2015–2020 coverage includes the requested period, but Delhi PM2.5 coverage and monthly valid observation counts remain unverified. The original Kaggle page returned no extractable content, and the CSV rows were not inspected.",
+  "candidates": [
+    {
+      "id": "22ca708f02cb",
+      "name": "Air Quality Data in India (2015–2020) — city_day.csv",
+      "url": "https://github.com/adityarc19/aqi-india/raw/refs/heads/main/city_day.csv",
+      "source_url": "https://github.com/adityarc19/aqi-india",
+      "fit": "unknown",
+      "fit_scope": "inspected_sample",
+      "reason": "The sample download failed or timed out.",
+      "columns": [],
+      "sample_rows": [],
+      "checks": [
+        {
+          "name": "Published claims",
+          "status": "unknown",
+          "detail": "The repository author attributes the dataset to Rohan Rao's Kaggle collection and describes this subset as daily city-level air pollution data from an Indian air quality collection covering 2015–2020. GitHub lists a 2.45 MB CSV and provides a raw download link."
+        }
+      ],
+      "evidence": [
+        {
+          "label": "Repository description and Kaggle provenance",
+          "url": "https://github.com/adityarc19/aqi-india"
+        },
+        {
+          "label": "CSV file metadata and raw download link",
+          "url": "https://github.com/adityarc19/aqi-india/blob/main/city_day.csv"
+        }
+      ],
+      "license": "Unknown",
+      "limitations": [
+        "Sample checks do not verify the complete dataset.",
+        "The original Kaggle landing page could not be extracted, so licensing and upstream documentation remain unverified.",
+        "The CSV contents were not inspected. City, Date and PM2.5 are tentative column mappings.",
+        "Delhi coverage from January 1 through June 30, 2019, remains unverified.",
+        "Sample could not be inspected; no rows were invented."
+      ]
+    }
+  ],
+  "events": [
+    {
+      "timestamp": "2026-12-30T19:06:55.841054+00:00",
+      "stage": "interpret",
+      "message": "Question requirements recorded before discovery. These model-inferred mappings remain reviewable assumptions.",
+      "provider": "DatasetFit",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 14164.53
+    },
+    {
+      "timestamp": "2026-12-30T19:06:57.427306+00:00",
+      "stage": "connect",
+      "message": "Produck initialized; actual search/execute schemas loaded.",
+      "provider": "Produck",
+      "tool": "tools/list",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T19:07:05.635603+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 8208.17
+    },
+    {
+      "timestamp": "2026-12-30T19:07:06.176009+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 539.46
+    },
+    {
+      "timestamp": "2026-12-30T19:07:14.085430+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 7909.3
+    },
+    {
+      "timestamp": "2026-12-30T19:07:16.115750+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 2029.42
+    },
+    {
+      "timestamp": "2026-12-30T19:07:23.519269+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 7403.46
+    },
+    {
+      "timestamp": "2026-12-30T19:07:26.424764+00:00",
+      "stage": "discover",
+      "message": "Application independently verified route metadata.",
+      "provider": "Produck",
+      "tool": "search/getRoute",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T19:07:28.999969+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 5480.64
+    },
+    {
+      "timestamp": "2026-12-30T19:07:36.097846+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 7097.83
+    },
+    {
+      "timestamp": "2026-12-30T19:07:37.968477+00:00",
+      "stage": "discover",
+      "message": "Application independently verified route metadata.",
+      "provider": "Produck",
+      "tool": "search/getRoute",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2026-12-30T19:07:43.478213+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 7379.95
+    },
+    {
+      "timestamp": "2026-12-30T19:07:51.028869+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 7550.44
+    },
+    {
+      "timestamp": "2026-12-30T19:07:53.713971+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 2684.6
+    },
+    {
+      "timestamp": "2026-12-30T19:08:02.532827+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 8818.75
+    },
+    {
+      "timestamp": "2026-12-30T19:08:07.120122+00:00",
+      "stage": "research",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "execute",
+      "status": "ok",
+      "duration_ms": 4586.77
+    },
+    {
+      "timestamp": "2026-12-30T19:08:21.251689+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Local Codex planner",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 14131.48
+    },
+    {
+      "timestamp": "2026-12-30T19:08:26.416764+00:00",
+      "stage": "sample",
+      "message": "The sample download failed or timed out.",
+      "provider": "DatasetFit",
+      "tool": "",
+      "status": "partial",
+      "duration_ms": 5164.41
+    }
+  ],
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "model_calls": 8,
+    "mcp_calls": 8,
+    "sample_fetches": 1,
+    "cost_usd": null,
+    "token_usage_source": "partial_provider_reports",
+    "produck_credits": null,
+    "token_usage_complete": false,
+    "multi_service_verified": true,
+    "model_backend": "codex",
+    "model_call_count_scope": "planner_invocations",
+    "known_input_tokens": 92868,
+    "known_output_tokens": 1259,
+    "verified_provider_ids": [
+      "exa",
+      "firecrawl"
+    ]
+  },
+  "error": null,
+  "analysis_contract": {
+    "source": "model_inferred",
+    "fields": [
+      {
+        "concept": "Observation date",
+        "columns": [
+          "date",
+          "observation_date",
+          "measurement_date",
+          "datetime",
+          "timestamp",
+          "day"
+        ],
+        "kind": "date"
+      },
+      {
+        "concept": "PM2.5 concentration",
+        "columns": [
+          "PM2.5",
+          "pm2_5",
+          "pm25",
+          "pm2.5_concentration",
+          "daily_pm25",
+          "pm25_mean"
+        ],
+        "kind": "number"
+      },
+      {
+        "concept": "Location",
+        "columns": [
+          "city",
+          "location",
+          "region",
+          "district",
+          "station",
+          "site"
+        ],
+        "kind": "text"
+      }
+    ],
+    "time_grain": "day",
+    "date_columns": [
+      "date",
+      "observation_date",
+      "measurement_date",
+      "datetime",
+      "timestamp",
+      "day"
+    ],
+    "geography_columns": [
+      "city",
+      "location",
+      "region",
+      "district",
+      "station",
+      "site"
+    ],
+    "notes": [
+      "Cover Delhi from January 1 through June 30, 2019, inclusive, using local calendar days.",
+      "Verify that PM2.5 concentrations use consistent units and comparable daily aggregation methods.",
+      "If multiple monitoring stations report per day, establish a consistent method for deriving a Delhi-wide daily value.",
+      "Count distinct days with valid PM2.5 values in each month, excluding missing values and invalid readings according to documented quality criteria."
+    ]
+  },
+  "service_receipts": [
+    {
+      "route_id": "exa:post:/search",
+      "provider_id": "exa",
+      "http_status": 200,
+      "duration_ms": 1272,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 200,
+      "duration_ms": 3217,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 200,
+      "duration_ms": 1067,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 200,
+      "duration_ms": 3054,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    }
+  ]
+}

@@ -204,6 +204,9 @@ function renderRun(run, context = { replay: viewingSavedRun }) {
   $('run-summary').textContent = run.summary || (terminal ? 'Review the findings and evidence below.' : 'Discovering and checking candidate data sources…');
   $('run-error').hidden = !run.error;
   $('run-error').textContent = run.error ? asText(run.error) : '';
+  const nextStepsNotice = typeof run.next_steps_notice === 'string' ? run.next_steps_notice.trim() : '';
+  $('next-steps-notice').textContent = nextStepsNotice;
+  $('next-steps-notice').hidden = !nextStepsNotice;
   renderAnalysisContract(run.analysis_contract);
   const candidates = list(run.candidates).slice(0, 3);
   $('pending-state').hidden = terminal || candidates.length > 0;
@@ -267,6 +270,8 @@ function renderCandidate(candidate, index) {
   }
   if (!checks.children.length) checks.append(element('li', 'subtle', 'No sample checks reported.'));
   body.append(checks);
+  const nextSteps = renderNextSteps(candidate.next_steps, index);
+  if (nextSteps) body.append(nextSteps);
   const meta = element('div', 'candidate-meta'); const license = element('div'); license.append(element('b', '', 'Published license: '), document.createTextNode(asText(candidate.license || 'Not verified'))); meta.append(license);
   for (const limitation of list(candidate.limitations)) meta.append(element('p', 'limitation', asText(limitation)));
   const evidence = element('div', 'evidence-links');
@@ -288,6 +293,52 @@ function renderCandidate(candidate, index) {
     details.append(element('p', 'sample-note', 'Preview limited to 5 rows and 10 columns. Sample findings do not prove full-dataset coverage.'));
   } else details.append(element('p', 'sample-note', 'No inspectable sample was returned. This is a limitation, not evidence that the dataset is empty.'));
   card.append(details); return card;
+}
+function renderNextSteps(value, candidateIndex) {
+  const steps = list(value).filter((step) => step && typeof step === 'object' && !Array.isArray(step) && ['title', 'reason', 'action'].some((key) => typeof step[key] === 'string' && step[key].trim())).slice(0, 4);
+  if (!steps.length) return null;
+  const section = element('section', 'next-steps');
+  const title = element('h4', '', 'What can I do instead?');
+  title.id = `next-steps-title-${candidateIndex}`;
+  section.setAttribute('aria-labelledby', title.id);
+  section.append(title, element('p', 'next-steps-intro', 'Reviewable options, not automatic fixes. Your brief stays unchanged.'));
+  const options = element('ol', 'next-steps-list');
+  for (const [index, step] of steps.entries()) {
+    const item = element('li', 'next-step');
+    const heading = element('div', 'next-step-heading');
+    const number = element('span', 'next-step-number', String(index + 1).padStart(2, '0'));
+    number.setAttribute('aria-hidden', 'true');
+    heading.append(number, element('h5', '', typeof step.title === 'string' && step.title.trim() ? step.title : 'Review this option'));
+    item.append(heading);
+    item.append(element('span', `next-step-scope ${step.changes_question === true ? 'changes-question' : ''}`, step.changes_question === true ? 'Would change the question' : 'Inspect with the current question'));
+    if (typeof step.reason === 'string' && step.reason.trim()) item.append(element('p', 'next-step-reason', step.reason));
+    if (typeof step.action === 'string' && step.action.trim()) {
+      const action = element('div', 'next-step-action');
+      action.append(element('strong', '', 'Next action'), element('p', '', step.action));
+      item.append(action);
+    }
+    const checks = list(step.evidence).filter((check) => check && typeof check === 'object' && !Array.isArray(check)).slice(0, 6);
+    if (checks.length) {
+      const details = element('details', 'next-step-evidence');
+      details.append(element('summary', '', `Supporting checks · ${checks.length}`));
+      const evidence = element('ul');
+      for (const check of checks) {
+        const evidenceItem = element('li');
+        const labels = { pass: 'Passed', reject: 'Mismatch', partial: 'Partial', unknown: 'Unverified' };
+        const status = Object.hasOwn(labels, check.status) ? check.status : 'unknown';
+        const label = element('div', 'next-step-evidence-label');
+        label.append(element('strong', '', typeof check.check === 'string' && check.check.trim() ? check.check : 'Recorded check'), element('span', `next-step-check-status ${status}`, labels[status]));
+        evidenceItem.append(label);
+        if (typeof check.detail === 'string' && check.detail.trim()) evidenceItem.append(element('p', '', check.detail));
+        evidence.append(evidenceItem);
+      }
+      details.append(evidence);
+      item.append(details);
+    }
+    options.append(item);
+  }
+  section.append(options);
+  return section;
 }
 function renderEvents(events) {
   $('event-count').textContent = `${events.length} event${events.length === 1 ? '' : 's'}`;

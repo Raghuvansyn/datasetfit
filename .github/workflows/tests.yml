@@ -40,10 +40,12 @@ jobs:
         run: python -m unittest -v test_engine
       - name: Test API and integration boundaries offline
         run: python -m unittest discover -s tests -v
-      - name: Set up Node for syntax check
+      - name: Set up Node for frontend checks
         uses: actions/setup-node@v7.2.0
         with:
           node-version: '24'
           package-manager-cache: false
       - name: Check frontend syntax
         run: node --check static/app.js
+      - name: Test frontend rendering and interaction boundaries
+        run: node tests/test_ui.cjs
