@@ -5,24 +5,47 @@
   "height": 1080,
   "fps": 24,
   "has_audio": true,
-  "bytes": 7346519,
-  "sha256": "562d5f45b76c1764e73a470d13664156c85a2009dd90a2df17fb905b87f9f3b2",
+  "bytes": 7155321,
+  "sha256": "e117ab18160d70dfab35a2e82fd817bfd3b5750582ec0539b8eb0405974d4dc2",
   "full_decode": "passed",
   "loudness": {
-    "input_i": "-16.16",
-    "input_tp": "-1.29",
-    "input_lra": "3.70",
-    "input_thresh": "-27.26",
-    "output_i": "-16.11",
+    "input_i": "-16.11",
+    "input_tp": "-1.31",
+    "input_lra": "4.40",
+    "input_thresh": "-26.78",
+    "output_i": "-15.88",
     "output_tp": "-1.50",
-    "output_lra": "3.40",
-    "output_thresh": "-27.20",
+    "output_lra": "3.90",
+    "output_thresh": "-26.54",
     "normalization_type": "dynamic",
-    "target_offset": "0.11"
+    "target_offset": "-0.12"
   },
   "caption_cues": 19,
   "caption_timing": "Approximate sentence timings, supplied as burned-in captions and SRT.",
   "visuals": "Actual app screenshots with editorial crops and clearly labeled recorded-test graphics. No fresh run is simulated.",
-  "narration": "Generated speech from the exact supplied script, normalized in the final mix.",
-  "audio_review": "Decoding, duration, signal and loudness checked. This session cannot audition audio; pronunciation and precise speech-caption alignment require a human listen."
+  "narration": "Edited generated speech. Unrelated inserted phrases were removed; the erroneous 189 was replaced with the evidence-backed 199.",
+  "audio_review": "Independent unprompted local speech-to-text checked all six selected passages. The final AAC export was decoded and compared with its normalized source. No human or model audio audition was possible; pronunciation and pacing still need a human listen.",
+  "speech_check": {
+    "model": "mlx-community/whisper-small.en-mlx",
+    "mlx_whisper_version": "0.4.3",
+    "script_supplied_to_recognizer": false,
+    "selected_sections_checked": 6,
+    "numeric_claims_confirmed": {
+      "sample_rows": 200,
+      "sample_columns": 8,
+      "finite_values_per_requested_measurement": 199
+    },
+    "substantive_unrelated_speech": "Removed in edited passages; no remaining unrelated phrases in their ASR results.",
+    "remaining_asr_variations": "Proper-name spellings (DatasetFit, Gapminder, Produck) and observation time/times. These are not a phonetic certification."
+  },
+  "export_integrity": {
+    "final_mp4_sha256": "e117ab18160d70dfab35a2e82fd817bfd3b5750582ec0539b8eb0405974d4dc2",
+    "decoded_audio_seconds": 112.0,
+    "source_audio_seconds": 112.0,
+    "aac_to_normalized_source_correlation": 0.999396562576294,
+    "comparison": "Decoded complete AAC track aligned with the exact normalized narration source at 48 kHz stereo; AAC compression is lossy.",
+    "unchanged_video_packet_hash": "SHA256=0b879fd3709a46d7e6b4e88c3f1a544853b956de8a9147b9a9e70fced950a999",
+    "all_original_visual_packets_preserved": true,
+    "listening_review": "No human or model audio audition performed; this check establishes export preservation, not perceived voice quality."
+  }
 }

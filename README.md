@@ -2,6 +2,12 @@
 
 **Check whether a dataset supports your question before building an analysis on it.**
 
+**[Watch the narrated demo (1:52)](https://datasetfit-research-lab.snappybunch128.chatgpt.site/demo/)** · [Open the live app](https://datasetfit-live.onrender.com)
+
+[![Watch DatasetFit: evidence before analysis](https://datasetfit-research-lab.snappybunch128.chatgpt.site/media/DatasetFit-demo-preview.jpg)](https://datasetfit-research-lab.snappybunch128.chatgpt.site/demo/)
+
+The video uses actual app captures and clearly labeled recorded audits, with narration and captions.
+
 DatasetFit turns a research brief into a reviewable audit: proposed requirements, source evidence, inspected sample values, specific gaps, suggested next steps, and a reproducible Python loader. It records the question interpretation **before searching**, so proposed requirements can be checked against the original brief.
 
 The strongest demonstration is a counterexample: the standard Gapminder table has all the requested columns, yet its documented five-year observations cannot support daily analysis. A second real audit finds daily observations in UCI Bike Sharing data. Both retain verified Exa and Firecrawl execution through Produck MCP.

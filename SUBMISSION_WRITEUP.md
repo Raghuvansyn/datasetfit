@@ -1,6 +1,8 @@
 # DatasetFit — evidence before analysis
 
-[Try the live app](https://datasetfit-live.onrender.com) · [Source repository](https://github.com/Raghuvansyn/datasetfit) · [Judging guide](JUDGING_GUIDE.md)
+[Watch narrated demo (1:52)](https://datasetfit-research-lab.snappybunch128.chatgpt.site/demo/) · [Try the live app](https://datasetfit-live.onrender.com) · [Source repository](https://github.com/Raghuvansyn/datasetfit) · [Judging guide](JUDGING_GUIDE.md)
+
+The demo presents actual app captures and labeled recorded audits, with narration and captions.
 
 A dataset can have the right title and columns while being unable to support the intended analysis. DatasetFit helps analysts expose that mismatch before investing in a notebook, dashboard, or model. It is our own problem choice for Quackathon's open innovation brief.
 
