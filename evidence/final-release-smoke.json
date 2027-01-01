@@ -1,0 +1,64 @@
+{
+  "checked_at_utc": "2027-01-01T09:39:11.785556+00:00",
+  "url": "https://datasetfit-live.onrender.com",
+  "scope": "Current deployed health, synthetic audit, downloads, session isolation, and captured evidence. No new model or MCP execution.",
+  "checks": {
+    "health_status": 200,
+    "health": {
+      "ready": true,
+      "produck_configured": true,
+      "model_configured": true,
+      "model_backend": "api",
+      "codex_configured": false,
+      "model_auth_verified": false,
+      "hosted": true,
+      "live_enabled": true,
+      "demo_available": true,
+      "status": "ready",
+      "retention_hours": 24,
+      "limits": {
+        "session_per_day": 3,
+        "ip_per_day": 5,
+        "global_per_day": 20,
+        "max_active": 1
+      },
+      "state_persistence": "ephemeral",
+      "state_available": true
+    },
+    "create_status": 202,
+    "synthetic_status": "completed",
+    "model_calls": 0,
+    "mcp_calls": 0,
+    "secure_cookie": true,
+    "http_only_cookie": true,
+    "session_isolation": {
+      "json": {
+        "owner": 200,
+        "independent_client": 404
+      },
+      "/report": {
+        "owner": 200,
+        "independent_client": 404
+      },
+      "/loader": {
+        "owner": 200,
+        "independent_client": 404
+      }
+    },
+    "public_captures": {
+      "bike": {
+        "http_status": 200,
+        "status": "completed"
+      },
+      "gapminder": {
+        "http_status": 200,
+        "status": "completed"
+      },
+      "delhi": {
+        "http_status": 200,
+        "status": "partial"
+      }
+    }
+  },
+  "session_values_withheld": true
+}

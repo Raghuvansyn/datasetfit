@@ -4,27 +4,19 @@
 
 DatasetFit helps analysts answer a question before they build: can this dataset support the analysis I actually need?
 
-It turns the question into a visible research contract, discovers tools through Produck’s MCP router, checks source documentation, and inspects a bounded data sample.
+It preserves the original brief, records reviewable requirements, discovers services through Produck's MCP router, and checks a bounded public-data sample. The report keeps source claims, observed values, and unknowns separate.
 
-Here’s the key example: Gapminder has the requested columns, but its documented five-year observations cannot support a daily analysis. DatasetFit makes that mismatch visible. Its “What can I do instead?” advice shows the evidence and explicitly labels any suggestion that changes the question.
+Here is the useful counterexample: in our recorded Gapminder audit, the requested columns exist, but documented five-year observations cannot support a daily question. DatasetFit shows why. Its “What can I do instead?” advice cites the evidence and explicitly marks any suggestion that changes the question.
 
-Our latest deployed penguin audit verified Exa and Firecrawl execution, inspected 200 rows across eight columns, and flagged incomplete numeric measurements. It returned a partial assessment, with a report and reproducible loader.
+The output is a report, an eligible reproducible loader, and a concrete next decision: proceed, investigate a gap, or revise the question deliberately. It gives analysts evidence before they invest in analysis.
 
-The value is an earlier, better decision: proceed, investigate, or revise the question—with evidence for why.
+## Delivery notes and current evidence
 
-## Delivery notes
+- Target about 60 seconds; keep the **Captured audit replay** label visible when showing the December 30 Gapminder result. Never call a replay a live execution.
+- Runtime `d6e9d3` is confirmed live. [CI passed](https://github.com/Raghuvansyn/datasetfit/actions/runs/53119905645): 215 backend tests on each Python version and 34 frontend tests.
+- Fresh public penguin and Gapminder audits completed through Exa and Firecrawl. Both inspected 200 rows, retained partial fit, and produced loaders that independently reproduced the samples. [Penguin report](evidence/final-hosted-penguins-report.md) · [Loader check](evidence/final-hosted-penguins-loader.json) · [Fresh Gapminder check](evidence/final-hosted-gapminder.json).
+- Mobile form/results and reset behavior passed; the public video loaded and its evidence labels/captions were reviewed. Audio was not independently listened to. [Browser](evidence/final-release-browser.json) · [Video](evidence/final-release-video.json) · [Final readiness](FINAL_READINESS.md).
 
-- Target about 60 seconds; speak naturally and pause after the Gapminder example.
-- Show the Gapminder captured audit while explaining the mismatch. Keep its **Captured audit replay** label visible.
-- Show the final penguin report for the 200-row result. Say “latest deployed audit,” not “running now,” when presenting saved evidence.
-- If asked what is creative: **the agent checks whether the data fits the intended analysis, then proposes evidence-based next steps without silently changing the brief.**
-- If asked whether it guarantees suitability: **No. It reports bounded sample observations, source claims, and remaining unknowns separately.**
+Historical support: [Gapminder report, December 30, 2026 UTC](evidence/gapminder-daily-limits-report.md); [earlier hosted penguins, January 1 on d284fd3](evidence/reliability-patch-live-verification.json). Keep those dates and scopes explicit.
 
-## Evidence behind the pitch
-
-- [Gapminder daily-resolution audit](evidence/gapminder-daily-limits-report.md): requested daily analysis; documented five-year observations; scope-preserving and explicitly scope-changing advice.
-- [Final deployed penguin report](evidence/hosted-release-report.md): 200 rows, eight columns; 199 of 200 values in each requested measurement were finite numeric values; final sample fit **partial**.
-- [Final deployed verification](evidence/hosted-release-verification.json): completed fresh HTTPS audit on runtime `632e485`; matching Exa and Firecrawl HTTP 200 receipts; seven model requests and seven MCP calls.
-- [Source repository](https://github.com/Raghuvansyn/datasetfit) · [Live application](https://datasetfit-live.onrender.com) · [Captured audit gallery](https://datasetfit-research-lab.snappybunch128.chatgpt.site)
-
-The recorded sample does not establish full-dataset coverage, semantic correctness, or licensing. The pitch makes no claim of market uniqueness or a guaranteed competition outcome.
+If asked what is creative: the agent checks whether the data fits the intended analysis and turns demonstrated gaps into specific next steps without silently changing the goal. If asked about guarantees: bounded samples do not certify complete coverage, semantic correctness, or licensing. No market-uniqueness or competition-outcome claim is needed.

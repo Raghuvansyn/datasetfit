@@ -1,0 +1,39 @@
+{
+  "runtime": "d6e9d3a4d00c796f3ba3223b8461b0e72e0cf3ef",
+  "github_public": true,
+  "runtime_ci": {
+    "run_id": 53119905645,
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": {
+      "Python 3.11": "success",
+      "Python 3.13": "success"
+    }
+  },
+  "deployment": {
+    "service": "https://datasetfit-live.onrender.com",
+    "plan": "Free",
+    "status": "Deploy succeeded | Live",
+    "verification_method": "Observed authenticated Render dashboard through native Chrome",
+    "existing_host_configuration_changed": false
+  },
+  "backend_tests_per_python_version": 215,
+  "python_versions": [
+    "3.11",
+    "3.13"
+  ],
+  "frontend_tests": 34,
+  "fresh_hosted_audits": [
+    "888d21de07fb46c081d2fef71ace5861",
+    "82711e3b36ad4800bdca9956728b2136"
+  ],
+  "both_completed": true,
+  "both_loaders_reproduced_samples": true,
+  "feature_freeze": true,
+  "outstanding_known_application_blockers": [],
+  "verification_limits": [
+    "Native Chrome final loader click could not be completed because automation stalled. HTTP downloads and independent execution both passed; in-app browser report download passed.",
+    "Video visual/caption/media availability reviewed; no independent audio listening.",
+    "Short acceptance checks are not a long-duration uptime guarantee."
+  ]
+}

@@ -1,5 +1,6 @@
 # Frozen release: final reliability check
 
+Current January 1 release verification: [Final readiness](FINAL_READINESS.md). The dated checkpoints below remain historical evidence.
 Feature scope is frozen. The January 1 scoped reliability correction is published and deployed as `d284fd36a4c57bbefef835b2d0756d72dc4b58b8`, with passing CI and fresh hosted acceptance. The original freeze pass against runtime `632e4852a6e37b667da2e6c8ddb76cbad1680586` remains a separate historical checkpoint below.
 
 ## January 1 scoped reliability patch

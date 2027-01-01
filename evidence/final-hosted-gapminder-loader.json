@@ -1,0 +1,32 @@
+{
+  "checked_at_utc": "2027-01-01T09:39:39.243149+00:00",
+  "run_id": "82711e3b36ad4800bdca9956728b2136",
+  "passed": true,
+  "loader_matches_current_generator": true,
+  "original_brief_preserved": true,
+  "rows": 200,
+  "columns": 6,
+  "required_fields_present": true,
+  "first_five_years": [
+    "1952",
+    "1957",
+    "1962",
+    "1967",
+    "1972"
+  ],
+  "time_resolution_check": {
+    "name": "Requested time coverage",
+    "status": "partial",
+    "detail": "32 of 200 rows with unambiguous time values have interval overlap with 2002-01-01 to 2007-12-31. Some observations are coarser than the requested grain; finer coverage has not been established. Requested temporal grain: day (explicit). Observed temporal grain: year. Sample time intervals span 1952-01-01 to 2007-12-31 in 200 of 200 rows using year. These observations do not establish full dataset coverage."
+  },
+  "advice_preserves_source_restrictions_and_marks_scope_change": true,
+  "independent_client_status": {
+    "json": 404,
+    "/report": 404,
+    "/loader": 404
+  },
+  "loader_sha256": "e44a90dcdc0ee9b82401477012a43699494fb8f926864cd485212ef040017df7",
+  "scope": "Bounded sample and reviewed fixed-template loader; does not certify all source claims or full coverage.",
+  "model_calls": 0,
+  "mcp_calls": 0
+}

@@ -1,0 +1,32 @@
+{
+  "scope": "Review of existing final112-second local demo; not independent listening or a fresh public-playback check.",
+  "sha256": "e117ab18160d70dfab35a2e82fd817bfd3b5750582ec0539b8eb0405974d4dc2",
+  "bytes": 7155321,
+  "duration_seconds": 112,
+  "video": "1080p24fps",
+  "visual_and_caption_review": {
+    "recorded_evidence_label_seconds": 12.5,
+    "captured_Gapminder_labels_seconds": [
+      25,
+      69.5
+    ],
+    "sample_statistics_seconds": 82,
+    "finite_values": 199,
+    "sample_rows": 200,
+    "statistic_label": "Recorded test \u00b7 Not app UI; Partial, not certified",
+    "produck_exa_firecrawl_visible_seconds": 94.5,
+    "correct_public_links_seconds": 107,
+    "captions": "19 entries; sampled captions readable, product names and199 count consistent"
+  },
+  "audio_reviewed": false,
+  "audio_limitation": "Video tool did not expose audio to the reviewing model.",
+  "public_page_check": {
+    "url": "https://datasetfit-research-lab.snappybunch128.chatgpt.site/demo/",
+    "video_readyState": 4,
+    "duration": 112,
+    "error": null,
+    "observed_source": "https://datasetfit-research-lab.snappybunch128.chatgpt.site/media/DatasetFit-demo.mp4",
+    "transcript_product_names_and_count": "DatasetFit, Produck, 199/200",
+    "scope": "DOM media metadata and visible transcript; not independent listening"
+  }
+}

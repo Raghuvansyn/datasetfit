@@ -33,3 +33,7 @@ The API tool schema now advertises only the existing two vetted POST IDs or GET 
 [Full offline verification](evidence/policy-recovery-offline.json) passes 215 backend tests on each of Python 3.11 and 3.13 plus 34 frontend tests. New regressions cover unsupported-route rejection and recovery, repeated rejection without another metadata call, valid parameter correction, schema guidance, and private-error redaction.
 
 A separate [local real acceptance](evidence/policy-recovery-local.json) completed the original open-ended penguin brief in six model requests/six MCP calls, with matching Exa and Firecrawl HTTP 200 receipts. It inspected 200 rows and retained partial fit, reporting 35,469 tokens. This is local acceptance; fresh hosted acceptance remains a release gate and is documented separately after deployment.
+
+## Final hosted acceptance
+
+Runtime `d6e9d3` passed two fresh public audits after this correction, with verified Exa/Firecrawl receipts, reproduced downloaded loaders, and preserved partial findings. The Gapminder run also recovered from one actual temporary model error within budget. See [final readiness](FINAL_READINESS.md) for exact metrics, retained failures, browser/media verification limits and free-host constraints.

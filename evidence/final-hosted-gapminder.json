@@ -1,0 +1,177 @@
+{
+  "url": "https://datasetfit-live.onrender.com",
+  "checked_source_head": "d6e9d3a4d00c796f3ba3223b8461b0e72e0cf3ef",
+  "started_at_utc": "2027-01-01T09:38:05.685594+00:00",
+  "method": "Fresh hosted standard-Gapminder daily-grain acceptance; no supplied download URL.",
+  "request": {
+    "question": "Using only the standard Gapminder country panel, can I compare daily GDP per capita, population, and life expectancy across countries from 2002-01-01 through 2007-12-31? Use the canonical country/year/pop/gdpPercap/lifeExp data, not a newer annual indicator series or a substituted dataset. Assess whether the original observations support the requested daily analysis without interpolation.",
+    "region": "",
+    "start_date": "2002-01-01",
+    "end_date": "2007-12-31",
+    "required_columns": [
+      "country",
+      "year",
+      "pop",
+      "gdpPercap",
+      "lifeExp"
+    ],
+    "time_grain": "day",
+    "mode": "live"
+  },
+  "post_attempts": 1,
+  "get_retries": 0,
+  "limits": {
+    "overall_seconds": 330,
+    "poll_seconds_after_admission": 260,
+    "max_get_retries": 2
+  },
+  "status": "completed",
+  "downloads": {
+    "report": {
+      "http_status": 200,
+      "file": "report.md",
+      "bytes": 9196
+    },
+    "loader": {
+      "http_status": 200,
+      "file": "loader.py",
+      "bytes": 9827
+    }
+  },
+  "run_id": "82711e3b36ad4800bdca9956728b2136",
+  "audit_status": "completed",
+  "error": null,
+  "error_code": null,
+  "provider_status": null,
+  "retryable": null,
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "model_calls": 7,
+    "mcp_calls": 6,
+    "sample_fetches": 1,
+    "cost_usd": null,
+    "token_usage_source": "partial_provider_reports",
+    "produck_credits": null,
+    "token_usage_complete": false,
+    "multi_service_verified": true,
+    "model_backend": "api",
+    "model_call_count_scope": "http_requests",
+    "known_input_tokens": 42039,
+    "known_output_tokens": 753,
+    "known_total_tokens": 42792,
+    "verified_provider_ids": [
+      "exa",
+      "firecrawl"
+    ],
+    "model_retries": 1
+  },
+  "summary": "Inspected 200 rows across 1 of 1 candidate samples. Sample-fit results: 1 partial. Successful execution verified through 2 provider(s): exa, firecrawl. These are bounded sample observations; full-dataset coverage, column meaning, and license terms remain unverified.",
+  "service_receipts": [
+    {
+      "route_id": "exa:post:/search",
+      "provider_id": "exa",
+      "http_status": 200,
+      "duration_ms": 889,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 200,
+      "duration_ms": 7592,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    }
+  ],
+  "candidates": [
+    {
+      "name": "Gapminder Data Repository",
+      "url": "https://raw.githubusercontent.com/jstaf/gapminder/master/gapminder/gapminder.csv",
+      "fit": "partial",
+      "sample_row_count": 200,
+      "columns": [
+        "country",
+        "continent",
+        "year",
+        "lifeExp",
+        "pop",
+        "gdpPercap"
+      ],
+      "checks": [
+        {
+          "name": "Published claims",
+          "status": "unknown",
+          "detail": "Source states data contains canonical country/year/pop/gdpPercap/lifeExp indicators structured annually or at multi-year intervals, without native daily granularity."
+        },
+        {
+          "name": "Parseable sample",
+          "status": "pass",
+          "detail": "Inspected 200 rows and 6 columns."
+        },
+        {
+          "name": "Required columns",
+          "status": "pass",
+          "detail": "All explicitly requested columns are present in the inspected sample."
+        },
+        {
+          "name": "Question requirement: country",
+          "status": "pass",
+          "detail": "Model-inferred mapping for country: observed column country. 200 nonempty sample values were observed. Their semantic meaning and analytical suitability remain unverified."
+        },
+        {
+          "name": "Question requirement: year",
+          "status": "pass",
+          "detail": "Model-inferred mapping for year: observed column year. 200 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Question requirement: population",
+          "status": "pass",
+          "detail": "Model-inferred mapping for population: observed column pop. 200 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Question requirement: gdp per capita",
+          "status": "pass",
+          "detail": "Model-inferred mapping for gdp per capita: observed column gdpPercap. 200 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Question requirement: life expectancy",
+          "status": "pass",
+          "detail": "Model-inferred mapping for life expectancy: observed column lifeExp. 200 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+        },
+        {
+          "name": "Missing values",
+          "status": "pass",
+          "detail": "0 of 1200 inspected cells are empty; this is sample-only."
+        },
+        {
+          "name": "Duplicate rows",
+          "status": "pass",
+          "detail": "0 identical rows in the inspected sample; primary-key uniqueness was not inferred."
+        },
+        {
+          "name": "Requested time coverage",
+          "status": "partial",
+          "detail": "32 of 200 rows with unambiguous time values have interval overlap with 2002-01-01 to 2007-12-31. Some observations are coarser than the requested grain; finer coverage has not been established. Requested temporal grain: day (explicit). Observed temporal grain: year. Sample time intervals span 1952-01-01 to 2007-12-31 in 200 of 200 rows using year. These observations do not establish full dataset coverage."
+        },
+        {
+          "name": "Requested geography",
+          "status": "unknown",
+          "detail": "No requested geographic constraint."
+        }
+      ],
+      "limitations": [
+        "Sample checks do not verify the complete dataset.",
+        "Data is recorded at annual or 5-year intervals; daily analysis requires temporal interpolation or constant-value assumptions.",
+        "Exact daily fluctuations within a calendar year are unobserved in the canonical dataset."
+      ]
+    }
+  ],
+  "finished_at_utc": "2027-01-01T09:38:52.268403+00:00"
+}

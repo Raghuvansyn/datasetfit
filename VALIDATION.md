@@ -1,5 +1,6 @@
 # Validation record
 
+Current January 1 release verification: [Final readiness](FINAL_READINESS.md). The dated checkpoints below remain historical evidence.
 ## Public hosted acceptance — December 31, 2026 IST
 
 The [live Render application](https://datasetfit-live.onrender.com) completed a fresh browser-submitted public-data question on commit `32f2d2aaece176ec321db67387b729e73fef35da`, using Gemini 3.5 Flash Lite through the API planner and Produck's hosted MCP router. The visitor supplied no credentials. [Acceptance record](evidence/hosted-acceptance.json).

@@ -1,0 +1,32 @@
+{
+  "runtime": "d6e9d3a4d00c796f3ba3223b8461b0e72e0cf3ef",
+  "browser": "in-app browser",
+  "observations": {
+    "synthetic_sample": "Completed through UI with three clearly labeled fixtures and zero model/MCP calls.",
+    "mobile_width": 390,
+    "document_scroll_width": 390,
+    "setup_details_initially_closed": true,
+    "report_download": {
+      "succeeded": true,
+      "file_bytes": 10559,
+      "sha256": "bd5593d5b053ba9497b7ff7e2f7b6b730e307ada41b2f46ce03e2429cb8b7240",
+      "content_checked": "Correct synthetic brief and demo label."
+    },
+    "start_new_audit": {
+      "all_question_fields_cleared": true,
+      "time_grain": "unspecified",
+      "results_hidden": true,
+      "live_button_enabled": true
+    },
+    "captured_console_warnings_and_errors": []
+  },
+  "limitations": [
+    "In-app browser report click/wait attempt timed out on the first selector; direct observed report-download locator succeeded.",
+    "In-app browser Python loader download tool timed out; successful owner-session HTTPS downloads and independent executions are recorded separately. Native Chrome download review is separate.",
+    "Video audio was not independently listened to."
+  ],
+  "native_chrome_followup": {
+    "verified": false,
+    "reason": "Native CUA read stalled, then timed out/reset while opening a temporary tab. No app sample or download action was reached. This is an automation limitation, not an observed application response."
+  }
+}
