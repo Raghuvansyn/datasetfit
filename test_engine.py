@@ -77,7 +77,7 @@ class EngineTests(unittest.TestCase):
     def test_failed_or_cancelled_model_attempt_marks_prior_usage_incomplete(self):
         first = {"usage": {"prompt_tokens": 12, "completion_tokens": 4, "total_tokens": 16},
                  "choices": [{"message": {"tool_calls": [{"id": "lookup", "type": "function",
-                     "function": {"name": "search", "arguments": json.dumps({"code": "async () => {}"})}}]}}]}
+                     "function": {"name": "search", "arguments": json.dumps({"query": "public data"})}}]}}]}
         config = {"produck": "fake-router-key", "model_key": "fake-model-key", "model_name": "fake-model"}
         for failure in (RuntimeError("mock failure"), asyncio.CancelledError()):
             with self.subTest(failure=type(failure).__name__):
@@ -85,7 +85,8 @@ class EngineTests(unittest.TestCase):
                 client = AsyncMock()
                 client.__aenter__.return_value = client
                 client.list_tools.return_value = SimpleNamespace(next_cursor=None, tools=[
-                    SimpleNamespace(name=name, description="Mock tool", input_schema={"type": "object"})
+                    SimpleNamespace(name=name, description="Mock tool", input_schema={"type": "object",
+                        "properties": {"code": {"type": "string"}}, "required": ["code"]})
                     for name in ("search", "execute")])
                 client.call_tool.return_value = SimpleNamespace(is_error=False,
                                                                model_dump=lambda **kwargs: {"structuredContent": {}})

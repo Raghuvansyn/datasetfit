@@ -1,0 +1,48 @@
+{
+  "scope": "Repaired local engine with real Gemini and Produck; unchanged original open-ended brief; not hosted acceptance.",
+  "started_at": "2027-01-01T09:15:28.551876+00:00",
+  "finished_at": "2027-01-01T09:16:01.356410+00:00",
+  "status": "completed",
+  "error": null,
+  "usage": {
+    "input_tokens": 25956,
+    "output_tokens": 581,
+    "total_tokens": 26537,
+    "model_calls": 7,
+    "mcp_calls": 6,
+    "sample_fetches": 1,
+    "cost_usd": null,
+    "token_usage_source": "provider_reported",
+    "produck_credits": null,
+    "token_usage_complete": true,
+    "multi_service_verified": false,
+    "model_backend": "api",
+    "model_call_count_scope": "http_requests",
+    "known_input_tokens": 25956,
+    "known_output_tokens": 581,
+    "known_total_tokens": 26537,
+    "verified_provider_ids": [
+      "exa"
+    ]
+  },
+  "candidates": [
+    {
+      "name": "Palmer Penguins Dataset",
+      "fit": "partial",
+      "rows": 200,
+      "url": "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv"
+    }
+  ],
+  "service_receipts": [
+    {
+      "route_id": "exa:post:/search",
+      "provider_id": "exa",
+      "http_status": 200,
+      "duration_ms": 880,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    }
+  ]
+}

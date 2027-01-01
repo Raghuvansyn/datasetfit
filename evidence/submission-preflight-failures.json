@@ -1,0 +1,278 @@
+{
+  "scope": "Two failed fresh hosted audits on the earlier runtime d284fd3; retained historical failures, not repaired-release acceptance.",
+  "runtime_commit": "d284fd36a4c57bbefef835b2d0756d72dc4b58b8",
+  "attempts": [
+    {
+      "id": "986f039ae610453eabd2d0d568f6b666",
+      "status": "failed",
+      "mode": "live",
+      "validation_version": 2,
+      "request": {
+        "question": "Can I compare bill length and body mass across Palmer penguin species using one row per penguin, while checking missing measurements before analysis?",
+        "region": "",
+        "start_date": "",
+        "end_date": "",
+        "required_columns": [
+          "species",
+          "bill_length_mm",
+          "body_mass_g"
+        ],
+        "time_grain": "unspecified",
+        "mode": "live"
+      },
+      "question": "Can I compare bill length and body mass across Palmer penguin species using one row per penguin, while checking missing measurements before analysis?",
+      "summary": "",
+      "candidates": [],
+      "events": [
+        {
+          "timestamp": "2027-01-01T09:04:19.414216+00:00",
+          "stage": "interpret",
+          "message": "Question requirements recorded before discovery. These model-inferred mappings remain reviewable assumptions.",
+          "provider": "DatasetFit",
+          "tool": "",
+          "status": "ok",
+          "duration_ms": 4526.77
+        },
+        {
+          "timestamp": "2027-01-01T09:04:31.656065+00:00",
+          "stage": "run",
+          "message": "A live service failed. Check credentials, connectivity, model compatibility, and the configured service status. Raw error details were withheld.",
+          "provider": "DatasetFit",
+          "tool": "",
+          "status": "error",
+          "duration_ms": 0
+        }
+      ],
+      "usage": {
+        "input_tokens": 447,
+        "output_tokens": 102,
+        "total_tokens": 549,
+        "model_calls": 1,
+        "mcp_calls": 0,
+        "sample_fetches": 0,
+        "cost_usd": null,
+        "token_usage_source": "provider_reported",
+        "produck_credits": null,
+        "token_usage_complete": true,
+        "multi_service_verified": null,
+        "model_backend": "api",
+        "model_call_count_scope": "http_requests",
+        "known_input_tokens": 447,
+        "known_output_tokens": 102,
+        "known_total_tokens": 549
+      },
+      "error": "A live service failed. Check credentials, connectivity, model compatibility, and the configured service status. Raw error details were withheld.",
+      "analysis_contract": {
+        "source": "model_inferred",
+        "fields": [
+          {
+            "concept": "species",
+            "columns": [
+              "species",
+              "penguin_species"
+            ],
+            "kind": "text"
+          },
+          {
+            "concept": "bill length",
+            "columns": [
+              "bill_length_mm",
+              "bill_length"
+            ],
+            "kind": "number"
+          },
+          {
+            "concept": "body mass",
+            "columns": [
+              "body_mass_g",
+              "body_mass"
+            ],
+            "kind": "number"
+          }
+        ],
+        "time_grain": "unspecified",
+        "date_columns": [],
+        "geography_columns": [],
+        "notes": [
+          "Assumes one row per individual penguin as requested",
+          "Missing measurements should be handled prior to comparative analysis"
+        ]
+      },
+      "next_steps_version": 1,
+      "next_steps_notice": "Suggested next steps are advice derived from recorded checks, not new findings. No new inspection or service call was made to produce them. The original brief is unchanged; any proposed change to the question requires your choice."
+    },
+    {
+      "id": "b06b8238b48c42f2a7268622785f3e66",
+      "status": "failed",
+      "mode": "live",
+      "validation_version": 2,
+      "request": {
+        "question": "Can I compare bill length and body mass across Palmer penguin species using one row per penguin, while checking missing measurements before analysis?",
+        "region": "",
+        "start_date": "",
+        "end_date": "",
+        "required_columns": [
+          "species",
+          "bill_length_mm",
+          "body_mass_g"
+        ],
+        "time_grain": "unspecified",
+        "mode": "live"
+      },
+      "question": "Can I compare bill length and body mass across Palmer penguin species using one row per penguin, while checking missing measurements before analysis?",
+      "summary": "",
+      "candidates": [],
+      "events": [
+        {
+          "timestamp": "2027-01-01T09:05:01.818657+00:00",
+          "stage": "plan",
+          "message": "The model service returned a temporary server error. One retry will use the existing audit request budget after a one-second pause.",
+          "provider": "Configured model",
+          "tool": "model/retry",
+          "status": "partial",
+          "duration_ms": 0
+        },
+        {
+          "timestamp": "2027-01-01T09:05:05.839994+00:00",
+          "stage": "interpret",
+          "message": "Question requirements recorded before discovery. These model-inferred mappings remain reviewable assumptions.",
+          "provider": "DatasetFit",
+          "tool": "",
+          "status": "ok",
+          "duration_ms": 4863.33
+        },
+        {
+          "timestamp": "2027-01-01T09:05:07.066561+00:00",
+          "stage": "connect",
+          "message": "Produck initialized; actual search/execute schemas loaded.",
+          "provider": "Produck",
+          "tool": "tools/list",
+          "status": "ok",
+          "duration_ms": 0
+        },
+        {
+          "timestamp": "2027-01-01T09:05:09.895419+00:00",
+          "stage": "plan",
+          "message": "Model response received; usage recorded when reported.",
+          "provider": "Configured model",
+          "tool": "",
+          "status": "ok",
+          "duration_ms": 2828.81
+        },
+        {
+          "timestamp": "2027-01-01T09:05:10.820487+00:00",
+          "stage": "plan",
+          "message": "Model response received; usage recorded when reported.",
+          "provider": "Configured model",
+          "tool": "",
+          "status": "ok",
+          "duration_ms": 924.81
+        },
+        {
+          "timestamp": "2027-01-01T09:05:11.711729+00:00",
+          "stage": "plan",
+          "message": "Model response received; usage recorded when reported.",
+          "provider": "Configured model",
+          "tool": "",
+          "status": "ok",
+          "duration_ms": 891.17
+        },
+        {
+          "timestamp": "2027-01-01T09:05:12.685969+00:00",
+          "stage": "plan",
+          "message": "Model response received; usage recorded when reported.",
+          "provider": "Configured model",
+          "tool": "",
+          "status": "ok",
+          "duration_ms": 974.14
+        },
+        {
+          "timestamp": "2027-01-01T09:05:13.770264+00:00",
+          "stage": "plan",
+          "message": "Model response received; usage recorded when reported.",
+          "provider": "Configured model",
+          "tool": "",
+          "status": "ok",
+          "duration_ms": 1084.21
+        },
+        {
+          "timestamp": "2027-01-01T09:05:14.795727+00:00",
+          "stage": "plan",
+          "message": "Model response received; usage recorded when reported.",
+          "provider": "Configured model",
+          "tool": "",
+          "status": "ok",
+          "duration_ms": 1025.4
+        },
+        {
+          "timestamp": "2027-01-01T09:05:14.796824+00:00",
+          "stage": "run",
+          "message": "A successful discovery-and-execution sequence was not established; no live findings are claimed.",
+          "provider": "DatasetFit",
+          "tool": "",
+          "status": "error",
+          "duration_ms": 0
+        }
+      ],
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "model_calls": 8,
+        "mcp_calls": 0,
+        "sample_fetches": 0,
+        "cost_usd": null,
+        "token_usage_source": "partial_provider_reports",
+        "produck_credits": null,
+        "token_usage_complete": false,
+        "multi_service_verified": null,
+        "model_backend": "api",
+        "model_call_count_scope": "http_requests",
+        "model_retries": 1,
+        "known_input_tokens": 14106,
+        "known_output_tokens": 287,
+        "known_total_tokens": 14393
+      },
+      "error": "A successful discovery-and-execution sequence was not established; no live findings are claimed.",
+      "analysis_contract": {
+        "source": "model_inferred",
+        "fields": [
+          {
+            "concept": "species",
+            "columns": [
+              "species",
+              "penguin_species"
+            ],
+            "kind": "text"
+          },
+          {
+            "concept": "bill length",
+            "columns": [
+              "bill_length_mm",
+              "bill_length"
+            ],
+            "kind": "number"
+          },
+          {
+            "concept": "body mass",
+            "columns": [
+              "body_mass_g",
+              "body_mass"
+            ],
+            "kind": "number"
+          }
+        ],
+        "time_grain": "unspecified",
+        "date_columns": [],
+        "geography_columns": [],
+        "notes": [
+          "Assumes one row per individual penguin as requested",
+          "Missing value counts should be checked per column prior to comparative analysis"
+        ]
+      },
+      "service_receipts": [],
+      "next_steps_version": 1,
+      "next_steps_notice": "Suggested next steps are advice derived from recorded checks, not new findings. No new inspection or service call was made to produce them. The original brief is unchanged; any proposed change to the question requires your choice."
+    }
+  ]
+}

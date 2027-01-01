@@ -1,0 +1,19 @@
+{
+  "scope": "Current strict setup module with real Produck tools/list; no model requests or tool execution.",
+  "checked_at": "2027-01-01T09:17:29.801797+00:00",
+  "tools": [
+    "execute",
+    "search"
+  ],
+  "compatible_code_schemas": true,
+  "passed": true,
+  "events": [
+    {
+      "message": "Produck initialized; actual search/execute schemas loaded.",
+      "provider": "Produck",
+      "tool": "tools/list",
+      "status": "ok",
+      "duration_ms": 2260.015457868576
+    }
+  ]
+}

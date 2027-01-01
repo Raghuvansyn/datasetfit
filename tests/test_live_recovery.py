@@ -55,8 +55,10 @@ def proposal(route):
     return "async () => await produck.call(" + json.dumps({"route_id": route, "body": body}) + ")"
 
 
-def discovery():
-    return model_message(tool="search", code="async () => await produck.getRoute(" + json.dumps(EXA) + ")")
+def discovery(*, backend="api"):
+    if backend == "codex":
+        return model_message(tool="search", code="async () => await produck.getRoute(" + json.dumps(EXA) + ")")
+    return model_message(tool="search", arguments={"route_id": EXA})
 
 
 def execute(route, *, backend="api"):
@@ -128,6 +130,40 @@ class OfflineLiveRecoveryTests(unittest.TestCase):
         interpreted_brief = json.loads(first_research["messages"][1]["content"])
         self.assertEqual(interpreted_brief["analysis_contract"], run["analysis_contract"])
         return run, client, fetch, captured
+
+    def test_rejected_search_recovers_with_typed_query_without_weakening_execute_checks(self):
+        responses = [model_message(CONTRACT),
+                     model_message(tool="search", arguments={"code": "PRIVATE_SENTINEL"}),
+                     model_message(tool="search", arguments={"query": "fetch and process public datasets", "provider": "exa"}),
+                     execute(EXA), model_message(FINAL)]
+        run, client, fetch, captured = self.exercise(responses, [metadata(EXA), metadata(EXA), receipt(EXA, 200)])
+        self.assertEqual(run["status"], "completed")
+        self.assertEqual(run["usage"]["model_calls"], 5)
+        self.assertEqual(run["usage"]["mcp_calls"], 3)
+        calls = client.call_tool.await_args_list
+        self.assertEqual(calls[0].args, ("search", {"code": 'async () => await produck.search("fetch and process public datasets", {"limit": 3, "provider": "exa"})'}))
+        self.assertEqual(calls[1].args, ("search", {"code": 'async () => await produck.getRoute("exa:post:/search")'}))
+        self.assertEqual(parse_call(calls[2].args[1]["code"])["route_id"], EXA)
+        rejected = [item for item in run["events"] if item["tool"] == "search/arguments"]
+        self.assertEqual(len(rejected), 1)
+        self.assertNotIn("PRIVATE_SENTINEL", json.dumps(run["events"]))
+        fetch.assert_called_once()
+
+    def test_rejections_are_visible_and_cannot_authorize_execution(self):
+        responses = [model_message(CONTRACT),
+                     model_message(tool="PRIVATE_UNKNOWN_TOOL", arguments={}),
+                     execute(EXA),
+                     model_message(tool="search", arguments={"query": "public", "headers": {"Authorization": "PRIVATE_SENTINEL"}}),
+                     model_message(FINAL)]
+        run, client, fetch, _ = self.exercise(responses, [], expect_failure=True)
+        client.call_tool.assert_not_awaited()
+        fetch.assert_not_called()
+        self.assertEqual(run["usage"]["mcp_calls"], 0)
+        self.assertEqual(run["service_receipts"], [])
+        categories = {item["tool"] for item in run["events"]}
+        self.assertTrue({"planner/unknown_tool", "execute/discovery_required", "search/arguments"}.issubset(categories))
+        self.assertNotIn("PRIVATE_SENTINEL", json.dumps(run["events"]))
+        self.assertNotIn("PRIVATE_UNKNOWN_TOOL", json.dumps(run["events"]))
 
     def test_contract_retry_shortens_research_and_preserves_final_within_eight_requests(self):
         error = gateway.ModelServiceError("model_unavailable", "Safe transient failure", retryable=True, provider_status=503)
@@ -277,8 +313,8 @@ class OfflineLiveRecoveryTests(unittest.TestCase):
         # the independently verified, application-constructed code call.
         definitions = {item["function"]["name"]: item["function"] for item in captured[1]["tools"]}
         self.assertEqual(set(definitions["execute"]["parameters"]["properties"]), {"route_id", "path_params", "query", "body"})
-        self.assertEqual(set(definitions["search"]["parameters"]["properties"]), {"code"})
-        self.assertEqual(definitions["search"]["description"], "Synthetic tool definition")
+        self.assertEqual(set(definitions["search"]["parameters"]["properties"]), {"query", "provider", "limit", "route_id"})
+        self.assertIn("Synthetic tool definition", definitions["search"]["description"])
         self.assertIn("Synthetic tool definition", definitions["execute"]["description"])
         for call in client.call_tool.await_args_list:
             self.assertEqual(set(call.args[1]), {"code"})
@@ -306,11 +342,12 @@ class OfflineLiveRecoveryTests(unittest.TestCase):
                 self.assertTrue(any(item["status"] == "error" for item in run["events"]))
 
     def test_codex_keeps_original_code_schema_and_controlled_transport(self):
-        responses = [model_message(CONTRACT), discovery(), execute(EXA, backend="codex"), model_message(FINAL)]
+        responses = [model_message(CONTRACT), discovery(backend="codex"), execute(EXA, backend="codex"), model_message(FINAL)]
         run, client, fetch, captured = self.exercise(responses, [metadata(EXA), metadata(EXA), receipt(EXA, 200)], backend="codex")
         self.assertEqual(run["status"], "completed")
         definitions = {item["function"]["name"]: item["function"] for item in captured[1]["tools"]}
         self.assertEqual(set(definitions["execute"]["parameters"]["properties"]), {"code"})
+        self.assertEqual(set(definitions["search"]["parameters"]["properties"]), {"code"})
         self.assertEqual(definitions["execute"]["description"], "Synthetic tool definition")
         self.assertEqual(captured[1]["messages"][0]["content"], gateway.SYSTEM)
         self.assertEqual(parse_call(client.call_tool.await_args_list[-1].args[1]["code"])["route_id"], EXA)

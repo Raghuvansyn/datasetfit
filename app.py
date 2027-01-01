@@ -22,6 +22,7 @@ from engine import event, make_loader, new_run, report_markdown, run_demo
 from hosted_runtime import EXPIRED_RUN_ERROR, HostedError, HostedRuntime, HostedUnavailableError
 from mcp_gateway import ModelServiceError, configuration, live_run, model_ready, ready
 from next_steps import enrich_run
+from router_connection import RouterSetupError
 
 ROOT = Path(__file__).resolve().parent
 RUNS: dict[str, dict] = {}
@@ -244,7 +245,7 @@ def _run_failure(run: dict, message: str, code: str | None = None):
     event(run, "run", message, status="error")
 
 
-def _model_failure(run: dict, error: ModelServiceError):
+def _model_failure(run: dict, error: ModelServiceError | RouterSetupError):
     _run_failure(run, error.public_message, error.code)
     status = error.provider_status
     run["provider_status"] = status if type(status) is int and 100 <= status <= 599 else None
@@ -305,7 +306,7 @@ async def execute_run(run: dict, request: dict, runtime: HostedRuntime | None = 
                 await provider(run, request)
     except TimeoutError:
         _run_failure(run, "The four-minute run budget was reached. Partial observations are retained.")
-    except ModelServiceError as error:
+    except (ModelServiceError, RouterSetupError) as error:
         _model_failure(run, error)
     except HostedError:
         _run_failure(run, HOSTED_STORAGE_ERROR, "hosted_storage_unavailable")
@@ -318,7 +319,7 @@ async def execute_run(run: dict, request: dict, runtime: HostedRuntime | None = 
         _run_failure(run, str(error) if str(error) in _CURATED_VALUE_ERRORS else "The response could not be validated; no unsupported findings are claimed.")
     except Exception as error:
         leaf = _single_group_leaf(error)
-        if isinstance(leaf, ModelServiceError):
+        if isinstance(leaf, (ModelServiceError, RouterSetupError)):
             _model_failure(run, leaf)
         elif isinstance(leaf, ValueError) and str(leaf) in _CURATED_VALUE_ERRORS:
             _run_failure(run, str(leaf))

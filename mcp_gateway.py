@@ -16,6 +16,8 @@ from urllib.request import Request, urlopen
 from engine import event, inspect_live_candidates
 from fit_contract import normalize_contract
 from route_policy import RoutePolicyError, canonical_call, parse_call, route_from_lookup
+from search_policy import SearchPolicyError, api_search_tool, parse_api_search
+from router_connection import open_router
 
 MCP_URL = "https://agentic.tryproduck.com/mcp"
 MAX_MODEL_STEPS = 7  # Research rounds; one separate, tool-free brief interpretation precedes them.
@@ -275,7 +277,10 @@ API_SYSTEM = SYSTEM.replace(
     "For execute, supply structured JSON function arguments with route_id and optional path_params, query, body objects. "
     "Do not supply a code field or JavaScript. Example arguments: {\"route_id\":\"exa:post:/search\",\"body\":{\"query\":\"public dataset\"}}. "
     "The execute description includes original router transport documentation as reference; this application's structured argument schema takes precedence. "
-    "The application alone converts the validated proposal to the router's code input. Search retains its original code input and actual router description."
+    "The application alone converts the validated proposal to the router's code input. "
+    "For search, supply structured JSON with query and optional provider/limit, or only route_id for a metadata lookup. "
+    "Never supply a code field to search. Example: {\"query\":\"search public web pages\",\"limit\":3}. "
+    "The search description's original router JavaScript examples are transport reference, not this function's input format."
 )
 
 
@@ -366,8 +371,6 @@ def observation_summary(run: dict) -> str:
 
 
 async def live_run(run: dict, request: dict) -> None:
-    from mcp import Client
-    from mcp.client.oauth import BearerAuth
     config = configuration()
     if not ready(config):
         raise ValueError("Live mode requires Produck credentials and a configured model backend.")
@@ -376,25 +379,12 @@ async def live_run(run: dict, request: dict) -> None:
     await prepare_contract(run, request, config)
     logging.getLogger("mcp").setLevel(logging.CRITICAL)
     logging.getLogger("httpx2").setLevel(logging.CRITICAL)
-    async with Client(MCP_URL, auth=BearerAuth(config["produck"]), mode="legacy", read_timeout_seconds=35) as client:
-        tool_defs = {}
-        cursor = None
-        for _ in range(10):
-            page = await client.list_tools(cursor=cursor)
-            for tool in page.tools:
-                if tool.name in {"search", "execute"}:
-                    tool_defs[tool.name] = {"type": "function", "function": {
-                        "name": tool.name, "description": tool.description or "",
-                        "parameters": tool.input_schema}}
-            cursor = page.next_cursor
-            if cursor is None:
-                break
-        if set(tool_defs) != {"search", "execute"}:
-            raise ValueError("The Produck router did not advertise both required tools.")
+    async with open_router(config["produck"], url=MCP_URL,
+                           emit=lambda message, **fields: event(run, "connect", message, **fields)) as (client, tool_defs):
         api_planner = config.get("model_backend", "api") == "api"
         if api_planner:
+            tool_defs["search"] = api_search_tool(tool_defs["search"])
             tool_defs["execute"] = api_execute_tool(tool_defs["execute"])
-        event(run, "connect", "Produck initialized; actual search/execute schemas loaded.", provider="Produck", tool="tools/list")
         brief = {key: request.get(key, "") for key in ("question", "region", "start_date", "end_date", "required_columns", "time_grain")}
         brief["analysis_contract"] = run.get("analysis_contract")
         messages = [{"role": "system", "content": API_SYSTEM if api_planner else SYSTEM}, {"role": "user", "content": json.dumps(brief)}]
@@ -437,21 +427,28 @@ async def live_run(run: dict, request: dict) -> None:
                 result_message = "Tool call not permitted."
                 if run["usage"]["mcp_calls"] >= MAX_MCP_CALLS:
                     result_message = "MCP call budget reached. Return the final JSON with only established candidates."
+                    event(run, "plan", "A proposed tool call exceeded the existing MCP budget and was not dispatched.",
+                          tool="planner/budget", status="error")
                 elif name in tool_defs:
                     try:
                         arguments = json.loads(function.get("arguments", "{}"))
                     except (json.JSONDecodeError, TypeError):
                         arguments = {}
                     code = arguments.get("code") if isinstance(arguments, dict) and set(arguments) == {"code"} else None
-                    if name == "search" and not acceptable_code(code):
-                        result_message = "Provide a bounded async JavaScript arrow-function using only documented router helpers. No general runtime or network APIs."
-                    elif name == "execute" and not discovery_succeeded:
+                    if name == "execute" and not discovery_succeeded:
                         result_message = "First discover services and routes successfully using search."
+                        event(run, "plan", "Execution was proposed before successful discovery and was not dispatched.",
+                              tool="execute/discovery_required", status="error")
                     else:
                         started = time.monotonic()
                         try:
                             expected_route = None
-                            if name == "execute":
+                            if name == "search":
+                                if api_planner:
+                                    code = parse_api_search(function.get("arguments"))
+                                elif not acceptable_code(code):
+                                    raise SearchPolicyError("Provide a bounded async JavaScript arrow-function using only documented router helpers. No general runtime or network APIs.")
+                            else:
                                 controlled = parse_api_execute(function.get("arguments")) if api_planner else parse_call(code)
                                 expected_route = controlled["route_id"]
                                 if expected_route not in checked_routes:
@@ -478,12 +475,19 @@ async def live_run(run: dict, request: dict) -> None:
                             discovery_succeeded |= name == "search" and not failed
                             execution_succeeded |= name == "execute" and not failed
                             event(run, "discover" if name == "search" else "research", "Router call failed; bounded recovery may be attempted." if failed else "Router call completed. Raw inputs and response bodies are withheld from the activity log.", provider="Produck", tool=name, status="error" if failed else "ok", duration_ms=(time.monotonic() - started) * 1000)
+                        except SearchPolicyError as error:
+                            result_message = str(error)
+                            event(run, "plan", "Search arguments did not match the allowed catalog lookup format; no tool was dispatched.",
+                                  tool="search/arguments", status="error")
                         except RoutePolicyError as error:
                             result_message = str(error)
                             event(run, "research", "A proposed route call was rejected by the application's public-data policy.", provider="DatasetFit", tool=name, status="error")
                         except Exception:
                             result_message = "Router operation failed or timed out. Do not claim it succeeded; recover within remaining call budget or return limitations."
                             event(run, "research", "Router operation failed or timed out; no result claimed.", provider="Produck", tool=name, status="error", duration_ms=(time.monotonic() - started) * 1000)
+                else:
+                    event(run, "plan", "The planner proposed an unadvertised tool; no tool was dispatched.",
+                          tool="planner/unknown_tool", status="error")
                 messages.append({"role": "tool", "tool_call_id": call.get("id", ""), "content": result_message})
         if final is None or not isinstance(final, dict):
             raise ValueError("Research did not finish within the bounded model-step budget.")
