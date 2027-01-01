@@ -1,0 +1,27 @@
+{
+  "checked_at_utc": "2027-01-01T07:30:01.464929+00:00",
+  "download_method": "Owner-session HTTPS API client; not a browser click in this test",
+  "run_id": "85fc658fcf03484baeb598ece4fb9aed",
+  "source_guided": false,
+  "loader_matches_current_generator": true,
+  "original_brief_preserved": true,
+  "loader_sha256": "9ab020d439da6d03ea67e5cb1c971602b0ab555e5d67e4edc734ad92d96cb7a6",
+  "source": "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/refs/heads/main/inst/extdata/penguins.csv",
+  "row_count": 200,
+  "column_count": 8,
+  "first_row_matches_expected": true,
+  "fourth_row_NA_markers_preserved": true,
+  "finite_numeric_counts": {
+    "bill_length_mm": 199,
+    "body_mass_g": 199
+  },
+  "independent_client_status": {
+    "json": 404,
+    "/report": 404,
+    "/loader": 404
+  },
+  "model_calls": 0,
+  "mcp_calls": 0,
+  "scope": "Bounded 200-row sample, not full-dataset validation",
+  "passed": true
+}

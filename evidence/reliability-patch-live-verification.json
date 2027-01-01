@@ -1,0 +1,59 @@
+{
+  "url": "https://datasetfit-live.onrender.com",
+  "checked_source_head": "d284fd36a4c57bbefef835b2d0756d72dc4b58b8",
+  "method": "January 1 post-patch deployed HTTPS acceptance; original open-ended question without a supplied download URL",
+  "started_at_utc": "2027-01-01T07:28:30.717335+00:00",
+  "run_id": "85fc658fcf03484baeb598ece4fb9aed",
+  "status": "completed",
+  "error_code": null,
+  "provider_status": null,
+  "retryable": null,
+  "usage": {
+    "input_tokens": 41032,
+    "output_tokens": 737,
+    "total_tokens": 41769,
+    "model_calls": 7,
+    "mcp_calls": 7,
+    "sample_fetches": 1,
+    "cost_usd": null,
+    "token_usage_source": "provider_reported",
+    "produck_credits": null,
+    "token_usage_complete": true,
+    "multi_service_verified": true,
+    "model_backend": "api",
+    "model_call_count_scope": "http_requests",
+    "known_input_tokens": 41032,
+    "known_output_tokens": 737,
+    "known_total_tokens": 41769,
+    "verified_provider_ids": [
+      "exa",
+      "firecrawl"
+    ]
+  },
+  "summary": "Inspected 200 rows across 1 of 1 candidate samples. Sample-fit results: 1 partial. Successful execution verified through 2 provider(s): exa, firecrawl. These are bounded sample observations; full-dataset coverage, column meaning, and license terms remain unverified.",
+  "service_receipts": [
+    {
+      "route_id": "exa:post:/search",
+      "provider_id": "exa",
+      "http_status": 200,
+      "duration_ms": 969,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    },
+    {
+      "route_id": "firecrawl:post:/scrape",
+      "provider_id": "firecrawl",
+      "http_status": 200,
+      "duration_ms": 987,
+      "router_succeeded": true,
+      "succeeded": true,
+      "evidence_source": "application_controlled_router_call",
+      "reason": "The fixed application call returned a matching route and a successful HTTP status."
+    }
+  ],
+  "sample_counts": [
+    200
+  ]
+}

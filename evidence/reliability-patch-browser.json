@@ -1,0 +1,17 @@
+{
+  "checked_at_utc": "2027-01-01T07:29:22.388Z",
+  "runtime_commit": "d284fd36a4c57bbefef835b2d0756d72dc4b58b8",
+  "retry_preserved_draft": true,
+  "reset": {
+    "columns": "",
+    "documentWidth": 390,
+    "liveEnabled": true,
+    "question": "",
+    "region": "",
+    "timeResolution": "unspecified",
+    "width": 390
+  },
+  "model_calls": 0,
+  "mcp_calls": 0,
+  "scope": "Reloaded deployed UI; checked healthy connection retry preserves draft and reset clears it. Fault injection covered by offline tests."
+}

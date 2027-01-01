@@ -1,19 +1,25 @@
 # Frozen release: final reliability check
 
-Feature scope is frozen. The original pass below made documentation and presentation changes only, against deployed runtime `632e4852a6e37b667da2e6c8ddb76cbad1680586`. A January 1 scoped reliability patch is now being checked separately; do not attribute its behavior to that earlier deployment.
+Feature scope is frozen. The January 1 scoped reliability correction is published and deployed as `d284fd36a4c57bbefef835b2d0756d72dc4b58b8`, with passing CI and fresh hosted acceptance. The original freeze pass against runtime `632e4852a6e37b667da2e6c8ddb76cbad1680586` remains a separate historical checkpoint below.
 
 ## January 1 scoped reliability patch
 
 A fresh open-ended audit returned a GitHub HTML preview instead of data. The backend now requests the raw view of the same eligible CSV/JSON file, retains the original URL as evidence, and exports a loader using the same requested download URL. It does not search for a replacement dataset or add sample-fetch attempts. A real public-download recheck inspected 200 rows/eight columns and its exported loader reproduced the sample, including `NA` markers; no model or MCP calls were made for that recheck.
 
-The updated backend passes **181 tests** on each of Python 3.11 and 3.13, with dependency and static-export checks passing. All 34 frontend behavior tests and syntax checks pass. Deployed acceptance for this patch remains pending. The [scoped patch record](RELIABILITY_PATCH.md) tracks those separately. The original failed run and subsequent source-guided success remain distinct evidence; automatic source discovery is not claimed reliable across arbitrary questions.
+The updated backend passes **181 tests** on each of Python 3.11 and 3.13, with dependency and static-export checks passing. All **34 frontend behavior tests**, syntax checks, and [both Linux CI jobs](https://github.com/Raghuvansyn/datasetfit/actions/runs/53106317752) pass. Render reported the deployment live, and the public JavaScript matched the released source.
+
+A [fresh deployed audit](evidence/reliability-patch-live-verification.json) completed using the original open-ended question with no supplied source URL: seven model requests, seven MCP calls, one sample fetch, and 41,769 provider-reported tokens. Exa and Firecrawl returned verified HTTP 200 receipts. The sample contained 200 rows/eight columns, with 199 finite values in each requested measurement column; fit remained partial. The planner selected an already-raw URL, so this run did **not** exercise preview normalization. The separate exact-preview public-download regression above covers that path.
+
+The [owner-session downloaded loader](evidence/reliability-patch-loader-verification.json) matched the current generator, preserved the original brief, and independently reproduced the first preview row, `NA` markers, and numeric counts. This download used an HTTPS API client, not a browser click. An independent client received 404 for the run, report, and loader. The [hosted smoke check](evidence/reliability-patch-hosted-smoke.json) also passed for health, synthetic audit, downloads, ownership, and public captures without model/MCP calls. The [deployed browser check](evidence/reliability-patch-browser.json) confirmed that a healthy connection retry preserved the draft, reset cleared it, and the 390-pixel layout did not overflow; injected transient failures are covered offline.
+
+The [scoped patch record](RELIABILITY_PATCH.md) keeps these checks, original failures, and source-guided follow-up separate. Automatic source discovery is not claimed reliable across arbitrary questions, and short health observations do not establish continuous availability.
 
 ## Verified in the original freeze pass
 
 - **174 backend tests** passed on each of Python 3.11.15 and 3.13.0: nine engine tests and 165 discovered tests.
 - **25 frontend tests**, JavaScript syntax, dependency checks, whitespace checks, and the four-run static export passed. [Exact offline record](evidence/freeze-offline-check.json).
 - GitHub's [source/evidence checks](https://github.com/Raghuvansyn/datasetfit/actions/runs/52850192338) completed successfully on Python 3.11 and 3.13. This link records the checked commit; newer documentation commits have their own runs.
-- The deployed health endpoint returned HTTP 200 with live mode configured. A new **synthetic** audit completed, made zero model/MCP calls, and returned its report and loader. The same run, report, and loader returned HTTP 404 to an independent client. All three public captured audits remained readable. [Current hosted check](evidence/freeze-hosted-check.json).
+- The deployed health endpoint returned HTTP 200 with live mode configured. A new **synthetic** audit completed, made zero model/MCP calls, and returned its report and loader. The same run, report, and loader returned HTTP 404 to an independent client. All three public captured audits remained readable. [Original hosted freeze check](evidence/freeze-hosted-check.json).
 - The public interface accepted free-text input. **Start a new audit** cleared the example and hid the previous results. Desktop width 1280 and mobile width 390 had no horizontal page overflow; the live action remained enabled. This was browser emulation, not physical-device testing.
 - The stale readiness document's older test counts and static-only hosting description were corrected.
 

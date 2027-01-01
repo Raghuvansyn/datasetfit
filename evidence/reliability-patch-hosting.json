@@ -1,0 +1,303 @@
+{
+  "runtime_commit": "d284fd36a4c57bbefef835b2d0756d72dc4b58b8",
+  "render_service": "srv-dcqnk5nlk1mc73bpu4ng",
+  "render_deployment": "dep-dcrlajivcj2c73fkqnv0",
+  "render_observed_status": "Deploy succeeded | Live",
+  "free_plan_preserved": true,
+  "scope": "Bounded readiness observations and fresh audit, not a cold-start/load/uptime guarantee. No paid or capacity change. Specific commit deployment keeps auto-deploy disabled.",
+  "before_deployment": {
+    "started_at_utc": "2027-01-01T07:20:55.807385+00:00",
+    "scope": "18 bounded pre-deployment health observations; no outage or forced idle was introduced; not an uptime guarantee or ongoing keepalive",
+    "url": "https://datasetfit-live.onrender.com/api/health",
+    "model_calls": 0,
+    "mcp_calls": 0,
+    "probes": [
+      {
+        "at_utc": "2027-01-01T07:20:55.807986+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.696
+      },
+      {
+        "at_utc": "2027-01-01T07:21:16.514303+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.324
+      },
+      {
+        "at_utc": "2027-01-01T07:21:36.842921+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.171
+      },
+      {
+        "at_utc": "2027-01-01T07:21:57.025905+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.505
+      },
+      {
+        "at_utc": "2027-01-01T07:22:17.539168+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.244
+      },
+      {
+        "at_utc": "2027-01-01T07:22:37.791647+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.48
+      },
+      {
+        "at_utc": "2027-01-01T07:22:58.291773+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.348
+      },
+      {
+        "at_utc": "2027-01-01T07:23:18.651175+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.227
+      },
+      {
+        "at_utc": "2027-01-01T07:23:38.930135+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 1.114
+      },
+      {
+        "at_utc": "2027-01-01T07:24:00.130512+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.785
+      },
+      {
+        "at_utc": "2027-01-01T07:24:20.929813+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.853
+      },
+      {
+        "at_utc": "2027-01-01T07:24:41.867317+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 4.241
+      },
+      {
+        "at_utc": "2027-01-01T07:25:06.162376+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.879
+      },
+      {
+        "at_utc": "2027-01-01T07:25:27.055098+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.42
+      },
+      {
+        "at_utc": "2027-01-01T07:25:47.700613+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.621
+      },
+      {
+        "at_utc": "2027-01-01T07:26:08.328274+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 1.006
+      },
+      {
+        "at_utc": "2027-01-01T07:26:29.389652+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.592
+      },
+      {
+        "at_utc": "2027-01-01T07:26:51.783497+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.308
+      }
+    ],
+    "finished_at_utc": "2027-01-01T07:26:52.089489+00:00"
+  },
+  "after_deployment": {
+    "started_at_utc": "2027-01-01T07:28:34.089515+00:00",
+    "scope": "12 bounded health observations after the patch deployment, including fresh audit execution; not a cold-start or uptime guarantee",
+    "url": "https://datasetfit-live.onrender.com/api/health",
+    "model_calls": 0,
+    "mcp_calls": 0,
+    "probes": [
+      {
+        "at_utc": "2027-01-01T07:28:34.090262+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 3.535
+      },
+      {
+        "at_utc": "2027-01-01T07:28:57.634881+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.151
+      },
+      {
+        "at_utc": "2027-01-01T07:29:17.798136+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.219
+      },
+      {
+        "at_utc": "2027-01-01T07:29:38.029091+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.176
+      },
+      {
+        "at_utc": "2027-01-01T07:29:58.211411+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.165
+      },
+      {
+        "at_utc": "2027-01-01T07:30:18.385305+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.194
+      },
+      {
+        "at_utc": "2027-01-01T07:30:38.586238+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.246
+      },
+      {
+        "at_utc": "2027-01-01T07:30:58.844184+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.413
+      },
+      {
+        "at_utc": "2027-01-01T07:31:19.263180+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.439
+      },
+      {
+        "at_utc": "2027-01-01T07:31:39.709661+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.195
+      },
+      {
+        "at_utc": "2027-01-01T07:31:59.910538+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.151
+      },
+      {
+        "at_utc": "2027-01-01T07:32:20.072597+00:00",
+        "http_status": 200,
+        "ready": true,
+        "live_enabled": true,
+        "state_available": true,
+        "elapsed_s": 0.181
+      }
+    ],
+    "finished_at_utc": "2027-01-01T07:32:20.255924+00:00"
+  },
+  "frontend_deployment": {
+    "runtime_commit": "d284fd36a4c57bbefef835b2d0756d72dc4b58b8",
+    "render_deployment": "dep-dcrlajivcj2c73fkqnv0",
+    "frontend_matches_patch": true,
+    "frontend_sha256": "4853ead3254eb01a1b6c60de68b94c24f99d42a08f3897afd0a0bbab0326ee2d",
+    "health": {
+      "ready": true,
+      "produck_configured": true,
+      "model_configured": true,
+      "model_backend": "api",
+      "codex_configured": false,
+      "model_auth_verified": false,
+      "hosted": true,
+      "live_enabled": true,
+      "demo_available": true,
+      "status": "ready",
+      "retention_hours": 24,
+      "limits": {
+        "session_per_day": 3,
+        "ip_per_day": 5,
+        "global_per_day": 20,
+        "max_active": 1
+      },
+      "state_persistence": "ephemeral",
+      "state_available": true
+    }
+  },
+  "summary": {
+    "baseline_successes": 18,
+    "baseline_probes": 18,
+    "post_deployment_successes": 12,
+    "post_deployment_probes": 12,
+    "post_deployment_median_s": 0.195,
+    "post_deployment_max_s": 3.535
+  }
+}
