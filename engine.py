@@ -12,7 +12,7 @@ from html import escape
 from pathlib import Path
 import re
 import time
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 import uuid
 
 from safe_fetch import FetchError, fetch_public
@@ -34,7 +34,9 @@ def bounded_list(value: object, limit: int) -> list:
 
 
 def valid_web_url(value: object) -> str:
-    candidate = text(value, 2048)
+    if not isinstance(value, str) or len(value) > 2048:
+        return ""
+    candidate = value
     try:
         parsed = urlsplit(candidate)
         if parsed.scheme in {"http", "https"} and parsed.hostname and not parsed.username and not parsed.password:
@@ -42,6 +44,38 @@ def valid_web_url(value: object) -> str:
     except ValueError:
         pass
     return ""
+
+
+def github_raw_sample_url(url: str) -> str:
+    """Use GitHub's raw view of the same CSV/JSON file, without guessing a ref.
+
+    Preserve the entire ref/file suffix so GitHub resolves it. Unknown hosts,
+    queries, encoded separators, and ambiguous path components stay unchanged.
+    This only chooses a transport URL; fetch_public still validates every hop.
+    """
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return url
+    if (parsed.scheme != "https" or parsed.netloc.lower() != "github.com"
+            or parsed.query not in {"", "raw=true"}
+            or not url.isascii() or any(char.isspace() or ord(char) < 32 or ord(char) == 127 for char in url)):
+        return url
+    parts = parsed.path.split("/")
+    if (len(parts) < 6 or parts[0] or parts[3] != "blob"
+            or not all(re.fullmatch(r"[A-Za-z0-9_.-]+", part) for part in parts[1:3])):
+        return url
+    for part in parts[1:]:
+        if re.search(r"%(?![0-9A-Fa-f]{2})", part):
+            return url
+        decoded = unquote(part)
+        if (not decoded or decoded in {".", ".."}
+                or any(char in "/\\%" or ord(char) < 32 or ord(char) == 127 for char in decoded)):
+            return url
+    if not unquote(parts[-1]).lower().endswith((".csv", ".json")):
+        return url
+    parts[3] = "raw"
+    return "https://github.com" + "/".join(parts)
 
 
 def new_run(request: dict) -> dict:
@@ -196,14 +230,28 @@ async def inspect_live_candidates(run: dict, request: dict, raw_candidates: list
         started = time.monotonic()
         sample = None
         error_detail = "No public sample URL was supplied."
-        url = valid_web_url(raw.get("url"))
+        original_url = valid_web_url(raw.get("url"))
+        url = github_raw_sample_url(original_url)
+        prepared = {**raw, "url": url}
         if url:
             run["usage"]["sample_fetches"] += 1
             try:
                 sample = await asyncio.to_thread(fetch_public, url)
             except FetchError as error:
                 error_detail = str(error)
-        candidate = validate_candidate(raw, request, sample, run.get("analysis_contract"))
+        candidate = validate_candidate(prepared, request, sample, run.get("analysis_contract"))
+        if url != original_url:
+            candidate["download_resolution"] = {
+                "kind": "github_raw_view", "original_url": original_url,
+                "requested_url": url,
+                "final_url": valid_web_url(sample.get("url")) if sample else "",
+            }
+            candidate["evidence"] = [{"label": "Original GitHub file preview", "url": original_url}] + candidate["evidence"][:5]
+            candidate["checks"].insert(0, {
+                "name": "Download URL", "status": "unknown",
+                "detail": "Requested the raw view of the same GitHub CSV/JSON file. The original preview is retained in source evidence; this transport change is not evidence of data suitability.",
+            })
+            event(run, "sample", "Used the raw view of the same GitHub file; retained its original preview URL.")
         if sample is None:
             candidate["reason"] = error_detail
             candidate["limitations"].append("Sample could not be inspected; no rows were invented.")

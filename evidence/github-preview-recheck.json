@@ -1,0 +1,85 @@
+{
+  "checked_at_utc": "2027-01-01T07:18:34.478819+00:00",
+  "method": "Local patched engine and exported loader using actual public HTTP GETs; no model/MCP calls",
+  "original_failed_run": "11734af328c2403399c456225a56520d",
+  "original_brief_unchanged": true,
+  "before": {
+    "sample_rows": 0,
+    "reason": "The link returned an HTML page instead of CSV or JSON data."
+  },
+  "after": {
+    "rows": 200,
+    "columns": 8,
+    "fit": "partial",
+    "download_resolution": {
+      "kind": "github_raw_view",
+      "original_url": "https://github.com/allisonhorst/palmerpenguins/blob/main/inst/extdata/penguins.csv",
+      "requested_url": "https://github.com/allisonhorst/palmerpenguins/raw/main/inst/extdata/penguins.csv",
+      "final_url": "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv"
+    },
+    "checks": [
+      {
+        "name": "Download URL",
+        "status": "unknown",
+        "detail": "Requested the raw view of the same GitHub CSV/JSON file. The original preview is retained in source evidence; this transport change is not evidence of data suitability."
+      },
+      {
+        "name": "Published claims",
+        "status": "unknown",
+        "detail": "Recheck of the exact GitHub preview rejected earlier; source claims remain unverified."
+      },
+      {
+        "name": "Parseable sample",
+        "status": "pass",
+        "detail": "Inspected 200 rows and 8 columns."
+      },
+      {
+        "name": "Required columns",
+        "status": "pass",
+        "detail": "All explicitly requested columns are present in the inspected sample."
+      },
+      {
+        "name": "Question requirement: species",
+        "status": "pass",
+        "detail": "Model-inferred mapping for species: observed column species. 200 nonempty sample values were observed. Their semantic meaning and analytical suitability remain unverified."
+      },
+      {
+        "name": "Question requirement: bill length",
+        "status": "partial",
+        "detail": "Model-inferred mapping for bill length: observed column bill_length_mm. 199 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+      },
+      {
+        "name": "Question requirement: body mass",
+        "status": "partial",
+        "detail": "Model-inferred mapping for body mass: observed column body_mass_g. 199 of 200 nonempty sample values are finite numeric values. This does not verify units, meaning, or analytical suitability."
+      },
+      {
+        "name": "Missing values",
+        "status": "pass",
+        "detail": "0 of 1600 inspected cells are empty; this is sample-only."
+      },
+      {
+        "name": "Duplicate rows",
+        "status": "pass",
+        "detail": "0 identical rows in the inspected sample; primary-key uniqueness was not inferred."
+      },
+      {
+        "name": "Requested time coverage",
+        "status": "unknown",
+        "detail": "No requested time constraint. Observed temporal grain: year. Sample time intervals span 2007-01-01 to 2009-12-31 in 200 of 200 rows using year."
+      },
+      {
+        "name": "Requested geography",
+        "status": "unknown",
+        "detail": "No requested geographic constraint."
+      }
+    ]
+  },
+  "model_calls": 0,
+  "mcp_calls": 0,
+  "sample_fetches": 1,
+  "independent_loader_fetches": 1,
+  "loader_matches_preview": true,
+  "NA_markers_preserved": true,
+  "passed": true
+}

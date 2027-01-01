@@ -1,0 +1,75 @@
+{
+  "checked_at_utc": "2027-01-01T07:20:42.169366+00:00",
+  "offline": true,
+  "provider_credentials_cleared": true,
+  "matrix": [
+    {
+      "python": "3.11",
+      "checks": [
+        {
+          "check": "dependencies",
+          "returncode": 0,
+          "tests": null
+        },
+        {
+          "check": "engine",
+          "returncode": 0,
+          "tests": 9
+        },
+        {
+          "check": "discovered",
+          "returncode": 0,
+          "tests": 172
+        },
+        {
+          "check": "export",
+          "returncode": 0,
+          "tests": null
+        }
+      ],
+      "passed": true
+    },
+    {
+      "python": "3.13",
+      "checks": [
+        {
+          "check": "dependencies",
+          "returncode": 0,
+          "tests": null
+        },
+        {
+          "check": "engine",
+          "returncode": 0,
+          "tests": 9
+        },
+        {
+          "check": "discovered",
+          "returncode": 0,
+          "tests": 172
+        },
+        {
+          "check": "export",
+          "returncode": 0,
+          "tests": null
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "frontend": {
+    "tests": 34,
+    "passed": 34,
+    "failed": 0
+  },
+  "additional_checks": {
+    "frontend": 0,
+    "syntax": 0,
+    "whitespace": 0,
+    "final_static_export": 0
+  },
+  "runtime_file_sha256": {
+    "engine.py": "a32744005bf96ea55053b7a1af645aad5e7b4a85fbb5c95fd3ece3001618366a",
+    "static/app.js": "4853ead3254eb01a1b6c60de68b94c24f99d42a08f3897afd0a0bbab0326ee2d"
+  }
+}

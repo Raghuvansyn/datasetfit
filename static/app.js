@@ -21,6 +21,12 @@ let generation = 0;
 let viewingSavedRun = false;
 let healthCheckInFlight = false;
 let displayedRunId = null;
+let statusCheckPaused = false;
+let statusDeadline = 0;
+let pendingBriefRestore = null;
+const STATUS_RETRY_DELAYS = [1200, 2500];
+// The backend's four-minute work budget is unchanged; allow time to read its result.
+const STATUS_TRACKING_MS = 5 * 60 * 1000;
 
 function element(tag, className, text) {
   const el = document.createElement(tag);
@@ -51,10 +57,10 @@ function badge(status, labels = statusLabels) {
 }
 function setBusy(value) {
   busy = value;
-  $('run-button').disabled = value || publicDemoMode || health?.ready !== true;
-  $('demo-button').disabled = value || health?.server_unavailable === true;
+  $('run-button').disabled = value || statusCheckPaused || publicDemoMode || health?.ready !== true;
+  $('demo-button').disabled = value || statusCheckPaused || health?.server_unavailable === true;
   $('new-audit-button').disabled = value;
-  $('run-button').querySelector('span').textContent = value ? (publicDemoMode ? 'Opening saved audit' : 'Audit in progress') : publicDemoMode ? 'Live audit unavailable' : 'Run live audit';
+  $('run-button').querySelector('span').textContent = value ? (publicDemoMode ? 'Opening saved audit' : 'Audit in progress') : statusCheckPaused ? 'Status check paused' : publicDemoMode ? 'Live audit unavailable' : 'Run live audit';
   $('audit-form').setAttribute('aria-busy', String(value));
 }
 async function request(path, options = {}) {
@@ -83,20 +89,23 @@ async function fetchJson(path, options = {}) {
   try {
     const response = await fetch(path, { credentials: 'same-origin', ...options, signal: controller.signal });
     let data;
-    try { data = await response.json(); } catch { throw new Error('The server returned an unreadable response. Please try again.'); }
+    try { data = await response.json(); } catch {
+      throw Object.assign(new Error(`The server returned an unreadable response (HTTP ${response.status}). Please try again.`), { status: response.status });
+    }
     if (!response.ok) {
       const detail = typeof data.detail === 'string' ? data.detail : typeof data.error === 'string' ? data.error : `Request failed (${response.status}).`;
-      throw new Error(detail);
+      throw Object.assign(new Error(detail), { status: response.status });
     }
     return data;
   } catch (error) {
-    if (error.name === 'AbortError') throw new Error('The server took too long to respond. Your run may still be processing; try checking again.');
-    if (error instanceof TypeError) throw new Error('Could not reach the server. Check your connection and try again.');
+    if (error.name === 'AbortError') throw Object.assign(new Error('The server took too long to respond. Your run may still be processing; try checking again.'), { transient: true });
+    if (error instanceof TypeError) throw Object.assign(new Error('Could not reach the server. Check your connection and try again.'), { transient: true });
     throw error;
   } finally { clearTimeout(timeout); }
 }
 async function checkHealth() {
   if (healthCheckInFlight) return;
+  const healthGeneration = generation;
   healthCheckInFlight = true;
   $('retry-connection-button').disabled = true;
   $('retry-connection-button').textContent = 'Checking connection…';
@@ -128,13 +137,18 @@ async function checkHealth() {
       $('configuration-note').textContent = 'Live planning uses the model API configured on the DatasetFit server. Produck provides tool discovery and execution. Credentials stay on the server; authentication is checked when an audit runs.';
     }
     updateRunAccessNote();
-    if (!busy) setBusy(false);
+    if (statusCheckPaused && activeRunId && generation === healthGeneration && !publicDemoMode) {
+      statusCheckPaused = false;
+      setBusy(true);
+      // Explicit recovery reads this run once even after the automatic-check deadline.
+      schedulePoll(generation, 0, 0, true);
+    } else if (!busy) setBusy(false);
   } catch {
     $('connection-text').textContent = 'Server unavailable';
     $('connection').className = 'connection unavailable';
     health = { ...health, ready: false, server_unavailable: true };
     $('availability-message').textContent = 'Server unavailable or still waking up. Wait a moment, then retry the connection.';
-    $('configuration-note').textContent = 'The server did not respond successfully. A free hosted instance may need time to wake up; a local server may need to be started. Retry connection checks availability only. It never restarts or resubmits an audit.';
+    $('configuration-note').textContent = 'The server did not respond successfully. A free hosted instance may need time to wake up; a local server may need to be started. Retry connection checks availability and can resume reading the current run. It never restarts or resubmits an audit.';
     $('retry-connection-button').hidden = publicDemoMode;
     updateRunAccessNote();
     if (!busy) setBusy(false);
@@ -157,6 +171,9 @@ function startNewAudit() {
   clearTimeout(pollTimer);
   pollTimer = null;
   activeRunId = null;
+  statusCheckPaused = false;
+  statusDeadline = 0;
+  pendingBriefRestore = null;
   viewingSavedRun = false;
   for (const id of ['question', 'region', 'start-date', 'end-date', 'columns']) $(id).value = '';
   $('time-grain').value = 'unspecified';
@@ -184,7 +201,7 @@ function readBrief(mode) {
   };
 }
 async function startRun(mode) {
-  if (busy) return;
+  if (busy || statusCheckPaused) return;
   $('form-error').hidden = true;
   if (publicDemoMode && mode !== 'demo') {
     $('form-error').textContent = 'New questions cannot be executed in this public demo. Choose a captured audit or Try sample demo for the fixed synthetic example.';
@@ -204,6 +221,9 @@ async function startRun(mode) {
   if (brief.start_date && brief.end_date && brief.start_date > brief.end_date) { $('form-error').textContent = 'The end date must be on or after the start date.'; $('form-error').hidden = false; return; }
   if (brief.required_columns.length > 20 || brief.required_columns.some((column) => column.length > 120)) { $('form-error').textContent = 'Use up to 20 field names, each no longer than 120 characters.'; $('form-error').hidden = false; return; }
   clearTimeout(pollTimer); const thisGeneration = ++generation; activeRunId = null;
+  statusCheckPaused = false;
+  statusDeadline = Date.now() + STATUS_TRACKING_MS;
+  pendingBriefRestore = null;
   viewingSavedRun = publicDemoMode;
   setBusy(true);
   renderRun({ status: 'pending', mode, question: brief.question, summary: publicDemoMode ? 'Opening the fixed synthetic example. No new inspection or API calls are being made.' : 'Preparing your audit…', candidates: [], events: [], usage: {} });
@@ -225,7 +245,9 @@ async function startRun(mode) {
     if (generation !== thisGeneration) return;
     $('run-status').replaceWith(Object.assign(badge('failed'), { id: 'run-status' }));
     $('run-error').textContent = error.message; $('run-error').hidden = false; $('pending-state').hidden = true;
-    $('run-summary').textContent = 'The audit could not start. No result is being presented as verified.';
+    $('run-summary').textContent = transientStatusError(error)
+      ? 'The server did not confirm whether the audit started. No automatic resubmission was made.'
+      : 'The audit could not start. No result is being presented as verified.';
     setBusy(false);
   }
 }
@@ -240,6 +262,9 @@ async function loadRunFromLocation() {
   clearTimeout(pollTimer);
   const thisGeneration = ++generation;
   activeRunId = ids[0];
+  statusCheckPaused = false;
+  statusDeadline = Date.now() + STATUS_TRACKING_MS;
+  pendingBriefRestore = { id: activeRunId, values: Object.fromEntries(['question', 'region', 'start-date', 'end-date', 'columns', 'time-grain'].map((id) => [id, $(id).value])) };
   viewingSavedRun = true;
   setBusy(true);
   renderRun({ status: 'pending', question: 'Opening the saved audit…', summary: 'Loading this existing run. No new audit or model request is being started.', candidates: [], events: [], usage: {} });
@@ -248,13 +273,20 @@ async function loadRunFromLocation() {
     if (generation !== thisGeneration) return;
     if (run.id !== activeRunId) throw new Error('The server did not return the requested run.');
     renderRun(run);
-    restoreBrief(run);
+    restoreLoadedBrief(run);
     if (window.location.hash === '#results') $('results').scrollIntoView({ behavior: 'auto', block: 'start' });
     if (['completed', 'partial', 'failed'].includes(run.status)) setBusy(false);
     else schedulePoll(thisGeneration);
   } catch (error) {
     if (generation !== thisGeneration) return;
+    if (!publicDemoMode && transientStatusError(error)) {
+      $('run-error').textContent = 'Connection interrupted while opening this run. Retrying its status without starting a new audit.';
+      $('run-error').hidden = false;
+      schedulePoll(thisGeneration, 1, STATUS_RETRY_DELAYS[0]);
+      return;
+    }
     activeRunId = null;
+    pendingBriefRestore = null;
     renderRun({ status: 'failed', question: 'This saved audit could not be opened', summary: publicDemoMode ? 'Choose an included captured audit from the Evidence lab, or open the fixed sample demo.' : 'The current server could not return this run. Try a captured audit in the Evidence lab, or start a new audit from the workspace.', error: error.message, candidates: [], events: [], usage: {} });
     setBusy(false);
   }
@@ -269,23 +301,55 @@ function restoreBrief(run) {
   if (Array.isArray(saved.required_columns)) $('columns').value = saved.required_columns.filter((column) => typeof column === 'string').join(', ');
   if (['unspecified', 'day', 'month', 'year'].includes(saved.time_grain)) $('time-grain').value = saved.time_grain;
 }
-function schedulePoll(thisGeneration) {
+function restoreLoadedBrief(run) {
+  const pending = pendingBriefRestore;
+  if (!pending || pending.id !== run.id) return;
+  pendingBriefRestore = null;
+  if (Object.entries(pending.values).every(([id, value]) => $(id).value === value)) restoreBrief(run);
+}
+function transientStatusError(error) {
+  return error.transient === true || [502, 503, 504].includes(error.status);
+}
+function pauseStatusCheck(message, recoverable = true) {
+  statusCheckPaused = recoverable;
+  $('run-error').textContent = `${message} ${recoverable ? 'The backend may still be working. Retry connection checks this same run without submitting another audit.' : 'No new audit has been submitted.'}`;
+  $('run-error').hidden = false;
+  $('pending-state').hidden = true;
+  $('run-status').replaceWith(Object.assign(badge('unknown', { unknown: 'Status unavailable' }), { id: 'run-status' }));
+  if (recoverable && !publicDemoMode) $('retry-connection-button').hidden = false;
+  setBusy(false);
+}
+function schedulePoll(thisGeneration, failures = 0, delay = 1200, checkOnceAfterDeadline = false) {
+  if (generation !== thisGeneration || !activeRunId) return;
+  if (!checkOnceAfterDeadline && Date.now() >= statusDeadline) {
+    pauseStatusCheck('Automatic status checks reached their time limit.');
+    return;
+  }
   pollTimer = setTimeout(async () => {
+    pollTimer = null;
     if (generation !== thisGeneration || !activeRunId) return;
+    if (!checkOnceAfterDeadline && Date.now() >= statusDeadline) {
+      pauseStatusCheck('Automatic status checks reached their time limit.');
+      return;
+    }
     try {
       const run = await request(`/api/runs/${encodeURIComponent(activeRunId)}`);
       if (generation !== thisGeneration) return;
+      if (run.id !== activeRunId) throw new Error('The server did not return the requested run.');
+      statusCheckPaused = false;
       renderRun(run);
+      restoreLoadedBrief(run);
       if (['completed', 'partial', 'failed'].includes(run.status)) setBusy(false);
       else schedulePoll(thisGeneration);
     } catch (error) {
       if (generation !== thisGeneration) return;
-      $('run-error').textContent = `Status check interrupted: ${error.message} The backend may still be working.`;
-      $('run-error').hidden = false;
-      $('pending-state').hidden = true;
-      setBusy(false);
+      if (transientStatusError(error) && failures < STATUS_RETRY_DELAYS.length && Date.now() < statusDeadline) {
+        $('run-error').textContent = `Connection interrupted. Retrying this run's status check (${failures + 1}/${STATUS_RETRY_DELAYS.length}). No new audit is being submitted.`;
+        $('run-error').hidden = false;
+        schedulePoll(thisGeneration, failures + 1, STATUS_RETRY_DELAYS[failures]);
+      } else pauseStatusCheck(`Status check interrupted: ${error.message}`, transientStatusError(error));
     }
-  }, 1200);
+  }, delay);
 }
 function renderRun(run, context = { replay: viewingSavedRun }) {
   displayedRunId = run.id || null;

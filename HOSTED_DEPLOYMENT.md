@@ -8,6 +8,8 @@ The free public service is deployed at [datasetfit-live.onrender.com](https://da
 
 The first browser attempt failed at the model service before Produck ran; its [failure report](evidence/hosted-penguins-failed-attempt.md) is retained. A subsequent successful attempt does not guarantee provider availability. The latest code adds a single bounded model 5xx retry and safe numeric failure diagnostics. Do not attribute that later recovery behavior to the earlier successful run.
 
+On January 1, the public service recovered from an HTTP 502 without a code or hosting change; its cause was not established. A fresh open-ended audit then reached Exa and Firecrawl but inspected zero rows because it received a GitHub HTML preview. A source-guided follow-up and its independently executed downloaded loader inspected 200 rows/eight columns. The local same-file raw-download correction passes backend and actual bounded-download checks; all 34 frontend tests pass and deployed acceptance remains pending in the [reliability patch record](RELIABILITY_PATCH.md). No hosting or worker-count change is part of this correction.
+
 The original [Sites demo](https://datasetfit-research-lab.snappybunch128.chatgpt.site) remains a static fixture and captured-audit viewer with a link to the live app. New questions run on Render. The free model project had billing disabled during setup; no paid upgrade was selected. Observed project limits for Flash-Lite were 15 requests/minute and 500/day; these are provider-controlled, not a capacity guarantee.
 
 ## 1. Create a free model project

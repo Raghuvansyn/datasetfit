@@ -17,6 +17,10 @@ const hostedHealth = { ready: true, hosted: true, produck_configured: true, mode
   limits: { session_per_day: 3, ip_per_day: 5, global_per_day: 20, max_active: 1 }, state_persistence: 'ephemeral' };
 const hostile = '<img src=x onerror="alert(1)"><script>alert(2)</script> javascript:alert(3)';
 const tick = () => new Promise((resolve) => setImmediate(resolve));
+async function waitFor(condition, message) {
+  for (let attempt = 0; attempt < 100 && !condition(); attempt++) await new Promise((resolve) => setTimeout(resolve, 2));
+  assert.ok(condition(), message);
+}
 const walk = (node) => [node, ...(node.children || []).flatMap(walk)];
 const withClass = (node, name) => walk(node).filter((child) => child.className.split(/\s+/).includes(name));
 
@@ -50,13 +54,15 @@ function run(overrides = {}) {
 
 function harness({ savedRun = run(), query = `?run=${savedId}`, post,
   health = { ready: true, produck_configured: true, model_configured: true, model_backend: 'api' }, healthError = null, healthStatus = 200,
-  publicDemo = false, publicRuns = {}, healthSequence = null, postStatus = 200, apiRuns = {}, fastPoll = false } = {}) {
+  publicDemo = false, publicRuns = {}, healthSequence = null, postStatus = 200, postUnreadable = false,
+  apiRuns = {}, runSequences = {}, fastPoll = false, clock = null } = {}) {
   const elements = new Map();
   const timers = new Set();
   const calls = [];
   const failures = [];
   const windowListeners = new Map();
   let healthIndex = 0;
+  const runIndexes = new Map();
 
   class Element {
     constructor(tag) {
@@ -124,11 +130,15 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post,
     history: { replaceState(_state, _unused, url) { window.location = new URL(url); } },
     addEventListener(name, listener) { windowListeners.set(name, listener); }
   };
-  const response = (body, status = 200) => ({ ok: status < 400, status, async json() { return body; } });
+  const response = (body, status = 200, unreadable = false) => ({ ok: status < 400, status, async json() {
+    if (unreadable) throw new SyntaxError('The hosting proxy returned HTML, not JSON.');
+    return body;
+  } });
   const context = vm.createContext({
-    document, window, URL, URLSearchParams, AbortController, console,
+    document, window, URL, URLSearchParams, AbortController, console, TypeError,
+    Date: clock ? class extends Date { static now() { return clock(); } } : Date,
     setTimeout(callback, delay) {
-      const timer = setTimeout(() => { timers.delete(timer); callback(); }, fastPoll && delay === 1200 ? 0 : delay);
+      const timer = setTimeout(() => { timers.delete(timer); callback(); }, fastPoll && delay > 0 && delay <= 5000 ? 0 : delay);
       timer.unref(); timers.add(timer); return timer;
     },
     clearTimeout(timer) { clearTimeout(timer); timers.delete(timer); },
@@ -145,15 +155,23 @@ function harness({ savedRun = run(), query = `?run=${savedId}`, post,
           let next = healthSequence[Math.min(healthIndex++, healthSequence.length - 1)];
           if (typeof next === 'function') next = await next();
           if (next.error) throw next.error;
-          return response(next.body, next.status || 200);
+          return response(next.body, next.status || 200, next.unreadable);
         }
         if (healthError) throw healthError;
         return response(health, healthStatus);
       }
       const apiRun = call.path.match(/^\/api\/runs\/([a-f0-9]{32})$/);
+      if (apiRun && call.method === 'GET' && Object.hasOwn(runSequences, apiRun[1])) {
+        const id = apiRun[1]; const sequence = runSequences[id]; const index = runIndexes.get(id) || 0;
+        runIndexes.set(id, index + 1);
+        let next = sequence[Math.min(index, sequence.length - 1)];
+        if (typeof next === 'function') next = await next();
+        if (next.error) throw next.error;
+        return response(next.body, next.status || 200, next.unreadable);
+      }
       if (apiRun && call.method === 'GET' && Object.hasOwn(apiRuns, apiRun[1])) return response(apiRuns[apiRun[1]]);
       if (call.path === `/api/runs/${savedId}` && call.method === 'GET') return response(savedRun);
-      if (call.path === '/api/runs' && call.method === 'POST' && post) return response(await post(call.body), postStatus);
+      if (call.path === '/api/runs' && call.method === 'POST' && post) return response(await post(call.body), postStatus, postUnreadable);
       failures.push(call);
       return response({ detail: 'Unexpected test request.' }, 500);
     }
@@ -613,4 +631,165 @@ test('an unconfigured hosted server does not invite live submission or require a
   assert.match(ui.element('configuration-note').textContent, /No account or API key is needed here/);
   assert.doesNotMatch(ui.element('configuration-note').textContent, /on this computer|local Codex CLI/);
   assert.deepEqual(ui.calls.map(({ path, method }) => [path, method]), [['/api/health', 'GET']]);
+});
+
+test('temporary HTML 502 and JSON 503 status failures recover with GETs and cannot duplicate the submitted audit', async (t) => {
+  const id = 'e'.repeat(32); let releaseSecond;
+  const question = 'Compare public daily temperatures without losing my draft.';
+  const ui = harness({ query: '', health: hostedHealth, fastPoll: true,
+    post: (brief) => run({ id, status: 'running', question: brief.question, candidates: [] }),
+    runSequences: { [id]: [{ status: 502, unreadable: true }, () => new Promise((resolve) => { releaseSecond = resolve; }), { body: run({ id, question }) }] } });
+  t.after(() => ui.dispose()); await tick();
+  ui.element('question').value = question; ui.dispatch('audit-form', 'submit');
+  await waitFor(() => typeof releaseSecond === 'function', 'The second read should follow the transient HTML response.');
+  assert.equal(ui.element('run-button').disabled, true);
+  assert.equal(ui.element('new-audit-button').disabled, true);
+  ui.dispatch('audit-form', 'submit'); ui.dispatch('new-audit-button', 'click');
+  assert.equal(ui.element('question').value, question, 'A reset during active recovery must not discard the known run.');
+  releaseSecond({ status: 503, body: { detail: 'The host is briefly unavailable.' } });
+  await waitFor(() => ui.element('run-status').textContent === 'Complete', 'The existing run should be rendered after recovery.');
+  assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 1);
+  assert.equal(ui.calls.filter((call) => call.path === `/api/runs/${id}`).length, 3);
+  assert.equal(ui.element('question').value, question);
+  assert.equal(ui.element('run-error').hidden, true);
+  assert.equal(ui.element('report-download').href, `/api/runs/${id}/report`);
+  assert.deepEqual(ui.failures, []);
+});
+
+test('exhausted status retries preserve the draft and explicit connection retry reads the same run without a POST', async (t) => {
+  const id = 'd'.repeat(32); let wake;
+  const ui = harness({ query: '', fastPoll: true,
+    healthSequence: [{ body: hostedHealth }, () => new Promise((resolve) => { wake = resolve; })],
+    post: () => run({ id, status: 'running', candidates: [] }),
+    runSequences: { [id]: [503, 503, 503].map((status) => ({ status, body: { detail: 'Host unavailable.' } })).concat({ body: run({ id }) }) } });
+  t.after(() => ui.dispose()); await tick();
+  ui.element('question').value = 'Keep this draft while the host recovers.'; ui.dispatch('audit-form', 'submit');
+  await waitFor(() => ui.element('run-status').textContent === 'Status unavailable', 'Reads must stop after the bounded retry attempts.');
+  assert.equal(ui.calls.filter((call) => call.path === `/api/runs/${id}`).length, 3);
+  assert.equal(ui.element('run-button').disabled, true);
+  assert.equal(ui.element('demo-button').disabled, true);
+  assert.equal(ui.element('new-audit-button').disabled, false, 'An explicit reset remains available after polling pauses.');
+  ui.dispatch('audit-form', 'submit'); ui.dispatch('demo-button', 'click');
+  assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 1);
+  ui.dispatch('retry-connection-button', 'click'); ui.dispatch('retry-connection-button', 'click');
+  assert.equal(ui.calls.filter((call) => call.path === '/api/health').length, 2);
+  wake({ body: hostedHealth });
+  await waitFor(() => ui.element('run-status').textContent === 'Complete', 'Manual recovery should read the existing run.');
+  assert.equal(ui.calls.filter((call) => call.path === `/api/runs/${id}`).length, 4);
+  assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 1);
+  assert.equal(ui.element('question').value, 'Keep this draft while the host recovers.');
+  assert.deepEqual(ui.failures, []);
+});
+
+test('reset during an in-flight connection recovery cannot reattach the old paused run', async (t) => {
+  const oldId = 'c'.repeat(32); const newId = 'b'.repeat(32); let wake; let posts = 0;
+  const ui = harness({ query: '', fastPoll: true,
+    healthSequence: [{ body: hostedHealth }, () => new Promise((resolve) => { wake = resolve; })],
+    post: (brief) => ++posts === 1 ? run({ id: oldId, status: 'running', candidates: [] }) : run({ id: newId, question: brief.question }),
+    runSequences: { [oldId]: [{ status: 503, body: { detail: 'Unavailable.' } }] } });
+  t.after(() => ui.dispose()); await tick();
+  ui.element('question').value = 'An original public-data question.'; ui.dispatch('audit-form', 'submit');
+  await waitFor(() => ui.element('run-status').textContent === 'Status unavailable', 'The original run should pause.');
+  ui.dispatch('retry-connection-button', 'click');
+  assert.equal(typeof wake, 'function');
+  ui.dispatch('new-audit-button', 'click');
+  ui.element('question').value = 'A deliberately different public-data question.'; ui.dispatch('audit-form', 'submit'); await tick();
+  wake({ body: hostedHealth }); await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(ui.calls.filter((call) => call.path === `/api/runs/${oldId}`).length, 3);
+  assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 2, 'Only the two explicit submissions may create audits.');
+  assert.equal(ui.location.searchParams.get('run'), newId);
+  assert.equal(ui.element('run-question').textContent, 'A deliberately different public-data question.');
+  assert.equal(ui.element('report-download').href, `/api/runs/${newId}/report`);
+  assert.deepEqual(ui.failures, []);
+});
+
+test('automatic status tracking has a deadline and manual recovery does not renew that budget', async (t) => {
+  const id = 'a'.repeat(32); let now = 1000; let releaseFirst;
+  const running = run({ id, status: 'running', candidates: [] });
+  const ui = harness({ query: '', health: hostedHealth, fastPoll: true, clock: () => now,
+    post: () => running, runSequences: { [id]: [() => new Promise((resolve) => { releaseFirst = resolve; }), { body: running }] } });
+  t.after(() => ui.dispose()); await tick();
+  ui.element('question').value = 'A public audit with bounded status tracking.'; ui.dispatch('audit-form', 'submit');
+  await waitFor(() => typeof releaseFirst === 'function', 'The first status request should start.');
+  now += 5 * 60 * 1000 + 1; releaseFirst({ body: running });
+  await waitFor(() => /time limit/.test(ui.element('run-error').textContent), 'A running response must not extend the tracking deadline.');
+  assert.equal(ui.calls.filter((call) => call.path === `/api/runs/${id}`).length, 1);
+  ui.dispatch('retry-connection-button', 'click');
+  await waitFor(() => ui.calls.filter((call) => call.path === `/api/runs/${id}`).length === 2, 'Manual recovery may read once after the deadline.');
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(ui.calls.filter((call) => call.path === `/api/runs/${id}`).length, 2);
+  assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 1);
+  assert.match(ui.element('run-error').textContent, /time limit/);
+  assert.equal(ui.element('question').value, 'A public audit with bounded status tracking.');
+  assert.deepEqual(ui.failures, []);
+});
+
+for (const status of [404, 429]) {
+  test(`HTTP ${status} status responses are not automatically retried`, async (t) => {
+    const id = '9'.repeat(32);
+    const ui = harness({ query: '', health: hostedHealth, fastPoll: true,
+      post: () => run({ id, status: 'running', candidates: [] }),
+      runSequences: { [id]: [{ status, body: { detail: 'This status request cannot continue.' } }] } });
+    t.after(() => ui.dispose()); await tick();
+    ui.element('question').value = 'Read public observation data.'; ui.dispatch('audit-form', 'submit');
+    await waitFor(() => ui.element('run-status').textContent === 'Status unavailable', 'The failed status read should be shown.');
+    ui.dispatch('retry-connection-button', 'click'); await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(ui.calls.filter((call) => call.path === `/api/runs/${id}`).length, 1);
+    assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 1);
+    assert.match(ui.element('run-error').textContent, /This status request cannot continue/);
+    assert.deepEqual(ui.failures, []);
+  });
+}
+
+test('an HTML 502 on audit submission is reported as unconfirmed and is never automatically resubmitted', async (t) => {
+  const ui = harness({ query: '', health: hostedHealth, fastPoll: true, postStatus: 502, postUnreadable: true, post: () => ({}) });
+  t.after(() => ui.dispose()); await tick();
+  ui.element('question').value = 'Keep this public question after a proxy error.'; ui.dispatch('audit-form', 'submit'); await tick();
+  assert.match(ui.element('run-error').textContent, /HTTP 502/);
+  assert.match(ui.element('run-summary').textContent, /did not confirm whether the audit started.*No automatic resubmission/);
+  ui.dispatch('retry-connection-button', 'click'); await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 1);
+  assert.equal(ui.calls.filter((call) => /^\/api\/runs\//.test(call.path)).length, 0);
+  assert.equal(ui.element('question').value, 'Keep this public question after a proxy error.');
+  assert.deepEqual(ui.failures, []);
+});
+
+test('a transient initial saved-run read recovers the same ID and restores its brief once', async (t) => {
+  let releaseRunning; let releaseComplete;
+  const saved = run({ status: 'running', candidates: [] });
+  const ui = harness({ health: hostedHealth, fastPoll: true, runSequences: { [savedId]: [
+    { status: 502, unreadable: true },
+    () => new Promise((resolve) => { releaseRunning = resolve; }),
+    () => new Promise((resolve) => { releaseComplete = resolve; })
+  ] } });
+  t.after(() => ui.dispose());
+  await waitFor(() => typeof releaseRunning === 'function', 'The saved run should retry its transient initial read.');
+  releaseRunning({ body: saved });
+  await waitFor(() => typeof releaseComplete === 'function', 'The existing active run should continue polling.');
+  assert.equal(ui.element('question').value, saved.request.question);
+  assert.equal(ui.element('time-grain').value, 'day');
+  ui.element('question').value = 'An edited draft while the existing result finishes.';
+  releaseComplete({ body: run() });
+  await waitFor(() => ui.element('run-status').textContent === 'Complete', 'The captured result should finish.');
+  assert.equal(ui.element('question').value, 'An edited draft while the existing result finishes.', 'Later status responses must not overwrite a draft.');
+  assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 0);
+  assert.equal(ui.calls.filter((call) => call.path === `/api/runs/${savedId}`).length, 3);
+  assert.deepEqual(ui.failures, []);
+});
+
+test('editing a draft during initial saved-run recovery prevents restoration from clobbering it', async (t) => {
+  let release;
+  const ui = harness({ health: hostedHealth, fastPoll: true, runSequences: { [savedId]: [
+    { status: 503, body: { detail: 'The host is waking.' } }, () => new Promise((resolve) => { release = resolve; })
+  ] } });
+  t.after(() => ui.dispose());
+  await waitFor(() => typeof release === 'function', 'Initial read recovery should begin.');
+  ui.element('question').value = 'Keep my in-progress new draft.'; ui.element('region').value = 'My chosen region';
+  release({ body: run() });
+  await waitFor(() => ui.element('run-status').textContent === 'Complete', 'The old result should render separately from the draft.');
+  assert.equal(ui.element('question').value, 'Keep my in-progress new draft.');
+  assert.equal(ui.element('region').value, 'My chosen region');
+  assert.equal(ui.element('columns').value, '');
+  assert.equal(ui.calls.filter((call) => call.method === 'POST').length, 0);
+  assert.deepEqual(ui.failures, []);
 });

@@ -1,8 +1,14 @@
 # Frozen release: final reliability check
 
-Feature scope is frozen. This pass made documentation and presentation changes only. The deployed runtime remains `632e4852a6e37b667da2e6c8ddb76cbad1680586`; later source commits preserve that runtime.
+Feature scope is frozen. The original pass below made documentation and presentation changes only, against deployed runtime `632e4852a6e37b667da2e6c8ddb76cbad1680586`. A January 1 scoped reliability patch is now being checked separately; do not attribute its behavior to that earlier deployment.
 
-## Verified in this final pass
+## January 1 scoped reliability patch
+
+A fresh open-ended audit returned a GitHub HTML preview instead of data. The backend now requests the raw view of the same eligible CSV/JSON file, retains the original URL as evidence, and exports a loader using the same requested download URL. It does not search for a replacement dataset or add sample-fetch attempts. A real public-download recheck inspected 200 rows/eight columns and its exported loader reproduced the sample, including `NA` markers; no model or MCP calls were made for that recheck.
+
+The updated backend passes **181 tests** on each of Python 3.11 and 3.13, with dependency and static-export checks passing. All 34 frontend behavior tests and syntax checks pass. Deployed acceptance for this patch remains pending. The [scoped patch record](RELIABILITY_PATCH.md) tracks those separately. The original failed run and subsequent source-guided success remain distinct evidence; automatic source discovery is not claimed reliable across arbitrary questions.
+
+## Verified in the original freeze pass
 
 - **174 backend tests** passed on each of Python 3.11.15 and 3.13.0: nine engine tests and 165 discovered tests.
 - **25 frontend tests**, JavaScript syntax, dependency checks, whitespace checks, and the four-run static export passed. [Exact offline record](evidence/freeze-offline-check.json).
@@ -13,7 +19,7 @@ Feature scope is frozen. This pass made documentation and presentation changes o
 
 ## Actual model and Produck execution
 
-The final pass above does not claim another fresh provider run. The [latest deployed live acceptance](evidence/hosted-release-verification.json) separately records a completed penguin audit with seven model requests, seven MCP calls, one public sample fetch, and matching Exa/Firecrawl HTTP 200 receipts. It inspected 200 rows and eight columns. Each requested measurement had 199 finite values; sample fit remained partial.
+The original freeze pass above did not claim another fresh provider run. The [December 31 deployed live acceptance](evidence/hosted-release-verification.json) separately records a completed penguin audit with seven model requests, seven MCP calls, one public sample fetch, and matching Exa/Firecrawl HTTP 200 receipts. It inspected 200 rows and eight columns. Each requested measurement had 199 finite values; sample fit remained partial.
 
 The acceptance reported 43,556 model tokens. The downloaded loader matched the independently executed loader byte for byte. Earlier failures remain in the evidence ledger. The final successful live run needed no retry; final-response 5xx recovery is covered by mocked regression tests, not represented as a demonstrated live recovery.
 
@@ -23,6 +29,6 @@ Use the [spoken pitch](PITCH.md), [walkthrough script](DEMO_SCRIPT.md), and [jud
 
 Free-host cold starts, provider failures, quota limits, and ephemeral session storage remain operational limits. Health confirms configuration, not current model authentication or guaranteed capacity. Sample checks do not establish complete coverage, units, semantics, licensing, individual uniqueness, or causal validity. No sustained load test or physical-mobile-device review is claimed.
 
-The public repository and write-up are prepared. Event submission and the organizer's final deadline/form remain separate from this readiness check.
+The public repository and write-up are prepared, and the [submission form is open](https://agentic.tryproduck.com/hackathon/quack/submit). Its visible deadline is **January 1, 2027, 8:00 PM IST**, while the announcement says to submit after the hackathon ends at 8:00 PM. That conflict still needs organizer clarification; this check does not assume a later deadline. Team and leader details, and actual submission, remain separate from technical readiness.
 
 A 112-second narrated walkthrough and captions are prepared as separate submission media. [Media verification](evidence/demo-video-verification.json) records the final MP4 checksum, format, and review limits.
