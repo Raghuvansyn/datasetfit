@@ -1,0 +1,248 @@
+{
+  "url": "https://datasetfit-live.onrender.com",
+  "checked_source_head": "ad38b9b035263bd6295d3eb7f7f4cdb6dff91723",
+  "method": "January 1 immediate pre-submission deployed HTTPS acceptance; original open-ended question without a supplied download URL",
+  "started_at_utc": "2027-01-01T09:26:45.779825+00:00",
+  "run_id": "31dd673d1b63400399bb1f822fcf4b40",
+  "status": "failed",
+  "error_code": null,
+  "provider_status": null,
+  "retryable": null,
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "model_calls": 8,
+    "mcp_calls": 4,
+    "sample_fetches": 0,
+    "cost_usd": null,
+    "token_usage_source": "partial_provider_reports",
+    "produck_credits": null,
+    "token_usage_complete": false,
+    "multi_service_verified": null,
+    "model_backend": "api",
+    "model_call_count_scope": "http_requests",
+    "known_input_tokens": 25604,
+    "known_output_tokens": 404,
+    "known_total_tokens": 26008,
+    "model_retries": 1
+  },
+  "summary": "",
+  "service_receipts": [],
+  "sample_counts": [],
+  "events": [
+    {
+      "timestamp": "2027-01-01T09:26:49.322167+00:00",
+      "stage": "interpret",
+      "message": "Question requirements recorded before discovery. These model-inferred mappings remain reviewable assumptions.",
+      "provider": "DatasetFit",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 2285.89
+    },
+    {
+      "timestamp": "2027-01-01T09:26:57.449499+00:00",
+      "stage": "connect",
+      "message": "Produck initialized; actual search/execute schemas loaded.",
+      "provider": "Produck",
+      "tool": "tools/list",
+      "status": "ok",
+      "duration_ms": 8127.26
+    },
+    {
+      "timestamp": "2027-01-01T09:26:58.508261+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 1058.68
+    },
+    {
+      "timestamp": "2027-01-01T09:26:59.198673+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 690.37
+    },
+    {
+      "timestamp": "2027-01-01T09:26:59.916076+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 717.37
+    },
+    {
+      "timestamp": "2027-01-01T09:27:01.256550+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 1340.42
+    },
+    {
+      "timestamp": "2027-01-01T09:27:02.068792+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 812.2
+    },
+    {
+      "timestamp": "2027-01-01T09:27:03.435422+00:00",
+      "stage": "discover",
+      "message": "Application independently verified route metadata.",
+      "provider": "Produck",
+      "tool": "search/getRoute",
+      "status": "ok",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2027-01-01T09:27:03.435661+00:00",
+      "stage": "research",
+      "message": "A proposed route call was rejected by the application's public-data policy.",
+      "provider": "DatasetFit",
+      "tool": "execute",
+      "status": "error",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2027-01-01T09:27:04.274479+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 838.79
+    },
+    {
+      "timestamp": "2027-01-01T09:27:05.644838+00:00",
+      "stage": "discover",
+      "message": "Router call completed. Raw inputs and response bodies are withheld from the activity log.",
+      "provider": "Produck",
+      "tool": "search",
+      "status": "ok",
+      "duration_ms": 1370.31
+    },
+    {
+      "timestamp": "2027-01-01T09:27:06.800520+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 1155.65
+    },
+    {
+      "timestamp": "2027-01-01T09:27:06.800819+00:00",
+      "stage": "research",
+      "message": "A proposed route call was rejected by the application's public-data policy.",
+      "provider": "DatasetFit",
+      "tool": "execute",
+      "status": "error",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2027-01-01T09:27:08.135222+00:00",
+      "stage": "plan",
+      "message": "The model service returned a temporary server error. One retry will use the existing audit request budget after a one-second pause.",
+      "provider": "Configured model",
+      "tool": "model/retry",
+      "status": "partial",
+      "duration_ms": 0
+    },
+    {
+      "timestamp": "2027-01-01T09:27:10.463625+00:00",
+      "stage": "plan",
+      "message": "Model response received; usage recorded when reported.",
+      "provider": "Configured model",
+      "tool": "",
+      "status": "ok",
+      "duration_ms": 3662.78
+    },
+    {
+      "timestamp": "2027-01-01T09:27:10.464547+00:00",
+      "stage": "run",
+      "message": "A successful discovery-and-execution sequence was not established; no live findings are claimed.",
+      "provider": "DatasetFit",
+      "tool": "",
+      "status": "error",
+      "duration_ms": 0
+    }
+  ],
+  "original_question": "Can I compare bill length and body mass across Palmer penguin species using one row per penguin, while checking missing measurements before analysis?",
+  "interpretation": "Current hosted attempt reached catalog discovery but its execute proposals were rejected; the saved events do not identify the rejected route. No findings or sample inspection are claimed.",
+  "separate_local_diagnostic": {
+    "source_runtime": "ad38b9b",
+    "scope": "Separate bounded local reproduction with curated policy diagnostics; not proof of the exact rejected hosted proposal.",
+    "policy_rejections": [
+      {
+        "reason": "Only discovered public GET routes or vetted public-data search/scrape routes are allowed.",
+        "route_id": "tavily:post:/search",
+        "argument_keys": [
+          "route_id",
+          "body"
+        ],
+        "body_keys": [
+          "query"
+        ],
+        "method": "POST",
+        "auth_policy": "instant",
+        "auth_status": "instant"
+      },
+      {
+        "reason": "Only discovered public GET routes or vetted public-data search/scrape routes are allowed.",
+        "route_id": "tavily:post:/search",
+        "argument_keys": [
+          "route_id",
+          "body"
+        ],
+        "body_keys": [
+          "query"
+        ],
+        "method": "POST",
+        "auth_policy": "instant",
+        "auth_status": "instant"
+      },
+      {
+        "reason": "Only discovered public GET routes or vetted public-data search/scrape routes are allowed.",
+        "route_id": "tavily:post:/search",
+        "argument_keys": [
+          "body",
+          "route_id"
+        ],
+        "body_keys": [
+          "query"
+        ],
+        "method": "POST",
+        "auth_policy": "instant",
+        "auth_status": "instant"
+      }
+    ],
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "model_calls": 8,
+      "mcp_calls": 3,
+      "sample_fetches": 0,
+      "cost_usd": null,
+      "token_usage_source": "partial_provider_reports",
+      "produck_credits": null,
+      "token_usage_complete": false,
+      "multi_service_verified": null,
+      "model_backend": "api",
+      "model_call_count_scope": "http_requests",
+      "model_retries": 1,
+      "known_input_tokens": 22505,
+      "known_output_tokens": 627,
+      "known_total_tokens": 23132
+    }
+  }
+}

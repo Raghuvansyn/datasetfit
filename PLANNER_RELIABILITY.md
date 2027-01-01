@@ -23,3 +23,13 @@ MCP connection and `tools/list` can retry once for identified transient setup fa
 Offline fault injection covers setup-only retry, no replay after execution, cancellation, authentication/schema failures, typed search validation, rejected-call recovery, actual `code` transport, private error boundaries and unchanged execution restrictions.
 
 Free-host sleep/restarts and upstream capacity remain external limits. A bounded sample does not certify complete data coverage, semantics, units, licensing or causality. Costs and Produck credit consumption remain unmeasured. Earlier successful tests establish only their recorded scope; fresh hosted acceptance must pass before submission readiness is claimed.
+
+## Follow-up: align catalog guidance with the route policy
+
+The first fresh hosted acceptance of `ad38b9b` still failed after discovery because execution proposals were rejected. A separate instrumented local reproduction identified repeated proposals for `tavily:post:/search`, a POST route outside this application's existing vetted set. The public hosted events do not establish which route was proposed in that hosted attempt. Both records remain in [failure evidence](evidence/policy-recovery-failures.json).
+
+The API tool schema now advertises only the existing two vetted POST IDs or GET syntax, with minimal typed POST bodies. Scoped catalog guidance points to permitted web-search and public-page extraction capabilities. Policy rejection feedback explains the fixed reason, directs the planner to correct parameters or choose a permitted alternative, and discourages repeating the same rejected proposal. Only whitelisted application-authored reasons appear in activity events. The independent metadata check, authoritative route policy, public URL protections, request limits, and provider configuration remain unchanged.
+
+[Full offline verification](evidence/policy-recovery-offline.json) passes 215 backend tests on each of Python 3.11 and 3.13 plus 34 frontend tests. New regressions cover unsupported-route rejection and recovery, repeated rejection without another metadata call, valid parameter correction, schema guidance, and private-error redaction.
+
+A separate [local real acceptance](evidence/policy-recovery-local.json) completed the original open-ended penguin brief in six model requests/six MCP calls, with matching Exa and Firecrawl HTTP 200 receipts. It inspected 200 rows and retained partial fit, reporting 35,469 tokens. This is local acceptance; fresh hosted acceptance remains a release gate and is documented separately after deployment.

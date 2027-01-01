@@ -252,6 +252,16 @@ async def prepare_contract(run: dict, request: dict, config: dict) -> None:
     event(run, "interpret", "Question requirements recorded before discovery. These model-inferred mappings remain reviewable assumptions.", duration_ms=(time.monotonic() - started) * 1000)
 
 
+CATALOG_POLICY_GUIDANCE = (
+    "For web-search discovery, use the action query 'search public web pages' scoped to provider 'exa'. "
+    "For source-page verification, use 'scrape a public webpage to markdown' scoped to provider 'firecrawl'. "
+    "The only permitted POST route IDs are exa:post:/search and firecrawl:post:/scrape. "
+    "All other POST routes are forbidden even when catalog metadata says instant or ready. "
+    "Public GET routes may be used only after their metadata confirms public access. "
+    "These names guide catalog discovery; they do not bypass discovery or the application's independent metadata checks."
+)
+
+
 SYSTEM = """You are DatasetFit, a public dataset feasibility agent.
 Find at most 3 public CSV or flat JSON datasets relevant to the user's analysis question.
 Use Produck's actual search and execute tools, supplied below, for live research. Discover before executing.
@@ -269,7 +279,7 @@ The app independently downloads and checks samples. Do not invent sample rows or
 The brief includes analysis_contract, a tentative interpretation prepared BEFORE discovery. Find data supporting those concepts, but do not silently rewrite the contract to fit the sources. Column aliases are tentative; mention unresolved mappings and unsupported requirements in the final limitations. A sample is not the entire dataset. Never infer whole-dataset absence from a bounded sample. Do not say the question can be answered merely because a source is parseable.
 Finish with ONLY a JSON object: {"summary":"short findings and limits", "candidates":[{"name":"...","url":"actual direct public sample URL or empty","source_url":"official landing page URL","format":"csv or json","license":"published statement or Unknown","claims":"source-stated coverage and provenance with limitations","evidence":[{"label":"source description","url":"source URL"}],"limitations":["..."]}]}.
 If discovery fails, return an empty candidates list and state the limitation. Do not output reasoning or private analysis.
-"""
+""" + "\n" + CATALOG_POLICY_GUIDANCE
 
 
 API_SYSTEM = SYSTEM.replace(
@@ -279,7 +289,7 @@ API_SYSTEM = SYSTEM.replace(
     "The execute description includes original router transport documentation as reference; this application's structured argument schema takes precedence. "
     "The application alone converts the validated proposal to the router's code input. "
     "For search, supply structured JSON with query and optional provider/limit, or only route_id for a metadata lookup. "
-    "Never supply a code field to search. Example: {\"query\":\"search public web pages\",\"limit\":3}. "
+    "Never supply a code field to search. Example: {\"query\":\"search public web pages\",\"provider\":\"exa\",\"limit\":3}. "
     "The search description's original router JavaScript examples are transport reference, not this function's input format."
 )
 
@@ -292,17 +302,25 @@ def api_execute_tool(router_tool: dict) -> dict:
             "Execute one discovered public-data route. Pass route_id and JSON objects directly; "
             "do not pass JavaScript or code. The app independently verifies metadata and enforces "
             "the same read-only route policy before calling Produck's actual execute tool. "
+            "Allowed POST IDs are exactly exa:post:/search and firecrawl:post:/scrape; "
+            "all other POST routes are forbidden even if their auth status is instant or ready. "
+            "GET routes still require discovered metadata confirming public access. "
             "Original router transport reference (its code syntax is not this function's argument schema):\n"
             + router_tool["function"].get("description", "")
         ),
         "parameters": {"type": "object", "properties": {
-            "route_id": {"type": "string", "description": "Exact route ID returned by Produck discovery."},
+            "route_id": {"type": "string", "maxLength": 240,
+                         "pattern": r"^(?:exa:post:/search|firecrawl:post:/scrape|[a-z0-9_-]+:get:/[^\s]{0,200})$",
+                         "description": "Exact discovered route ID: only exa:post:/search, firecrawl:post:/scrape, or a public GET route."},
             "path_params": {"type": "object", "additionalProperties": True,
                             "description": "Discovered route path parameters, if needed."},
             "query": {"type": "object", "additionalProperties": True,
                       "description": "Discovered public GET query parameters, if needed."},
-            "body": {"type": "object", "additionalProperties": True,
-                     "description": "Vetted POST body. Exa search: {query: string}; Firecrawl scrape: {url: public URL}."},
+            "body": {"type": "object", "properties": {
+                         "query": {"type": "string", "minLength": 1, "maxLength": 2000},
+                         "url": {"type": "string", "minLength": 1, "maxLength": 2500}},
+                     "additionalProperties": False,
+                     "description": "Minimal vetted POST body only: Exa needs {query: string}; Firecrawl needs {url: public URL}. Omit body for GET."},
         }, "required": ["route_id"], "additionalProperties": False}
     }}
 
@@ -325,6 +343,52 @@ def acceptable_code(code: object) -> bool:
     return not re.search(r"\b(?:eval|require|import|fetch|XMLHttpRequest|process|Deno|Bun)\b|__proto__|constructor\s*\[", code)
 
 
+# Only fixed application-authored reasons may reach model feedback or activity
+# logs. Raw proposal values, provider messages, URLs, and secrets are excluded.
+_ROUTE_POLICY_REASONS = {
+    "Only discovered public GET routes or vetted public-data search/scrape routes are allowed.": "route_not_permitted",
+    "The route metadata lookup did not succeed.": "route_metadata",
+    "The router did not return the requested route metadata.": "route_metadata",
+    "There is insufficient budget for route verification and execution.": "route_budget",
+    **{message: "route_parameters" for message in (
+        "Execute arguments must be one JSON object with a discovered route_id.",
+        "Duplicate fields are not permitted.",
+        "Provide one bounded controlled call.",
+        "Execute must be exactly async () => await produck.call(<JSON object>), with no other JavaScript.",
+        "The controlled call must contain strict JSON only.",
+        "Only route_id, path_params, query, and body are accepted; credentials and headers are forbidden.",
+        "A valid discovered public GET or vetted POST route_id is required.",
+        "Call parameters must be JSON objects.",
+        "Parameters are nested too deeply.", "Too many request parameters.",
+        "Credentials, callbacks, browser actions, and headers are not allowed.",
+        "Parameter lists are limited to ten values.", "A request parameter exceeded its size limit.",
+        "A requested URL is not a validated public HTTP(S) target.",
+        "GET routes do not accept a request body in this app.",
+        "Vetted search/scrape routes accept body parameters only.",
+        "Exa search accepts only bounded query, result, domain, type, and content options.",
+        "Exa requires a bounded public-data search query.", "Search is limited to five results.",
+        "Only standard bounded search modes are allowed.",
+        "Scrape accepts a public URL, markdown/text formats, and onlyMainContent only.",
+        "Scrape is limited to one text or markdown format.", "onlyMainContent must be boolean.",
+        "Scrape requires a validated public HTTP(S) target.",
+    )},
+}
+
+
+def route_policy_feedback(error: RoutePolicyError) -> tuple[str, str, str]:
+    reason = str(error)
+    category = _ROUTE_POLICY_REASONS.get(reason, "route_policy")
+    if category == "route_policy":
+        reason = "The proposed call did not satisfy the public-data policy."
+    correction = ("Do not retry this disallowed route; discover a permitted alternative. "
+                  if category == "route_not_permitted" else
+                  "A permitted route may be retried only after correcting the rejected parameters or resolving the stated limitation. ")
+    feedback = (reason + " Do not repeat the identical rejected proposal. " + correction
+                + CATALOG_POLICY_GUIDANCE
+                + " Stay within the remaining model/MCP budget; otherwise return grounded limitations.")
+    return feedback, reason, category
+
+
 def planning_guidance(step: int, mcp_calls: int, verified_providers: set[str], model_calls: int | None = None,
                       reserved_retry: int = 0) -> str:
     rounds = min(MAX_MODEL_STEPS - step, MAX_MODEL_REQUESTS - model_calls - reserved_retry) if model_calls is not None else MAX_MODEL_STEPS - step
@@ -340,8 +404,8 @@ def planning_guidance(step: int, mcp_calls: int, verified_providers: set[str], m
     if tool_turns <= 1:
         return text + "This is the last tool-capable turn. Prefer a useful execution on an already discovered permitted route; do not start discovery that needs another planning turn. Otherwise return grounded limitations. Never make a call merely for service counts."
     if verified_providers:
-        return text + "Source-verification phase: if a promising source URL is available, prioritize a useful primary-page check now. Discover with an action-specific query such as 'scrape a public webpage to markdown', scoped to the relevant provider, then execute the discovered permitted route next turn. Do not repeat broad search when the missing evidence is source-page content. If no such check is relevant or available, state that limitation."
-    return text + "Discovery phase: search the integration catalog by capability, not the dataset name. Scope an action-specific query to a relevant provider when known. Move to execution as soon as a permitted route is discovered, leaving two tool-capable turns for useful source verification."
+        return text + "Source-verification phase: if a promising source URL is available, prioritize a useful primary-page check now. Discover with the action-specific query 'scrape a public webpage to markdown', scoped to provider 'firecrawl', then execute the discovered permitted route next turn. Do not repeat broad search when the missing evidence is source-page content. If no such check is relevant or available, state that limitation. " + CATALOG_POLICY_GUIDANCE
+    return text + "Discovery phase: search the integration catalog by capability, not the dataset name. Use 'search public web pages' scoped to provider 'exa'. Move to execution as soon as a permitted route is discovered, leaving two tool-capable turns for useful source verification. " + CATALOG_POLICY_GUIDANCE
 
 
 def observation_summary(run: dict) -> str:
@@ -384,6 +448,7 @@ async def live_run(run: dict, request: dict) -> None:
         api_planner = config.get("model_backend", "api") == "api"
         if api_planner:
             tool_defs["search"] = api_search_tool(tool_defs["search"])
+            tool_defs["search"]["function"]["description"] = CATALOG_POLICY_GUIDANCE + "\n" + tool_defs["search"]["function"]["description"]
             tool_defs["execute"] = api_execute_tool(tool_defs["execute"])
         brief = {key: request.get(key, "") for key in ("question", "region", "start_date", "end_date", "required_columns", "time_grain")}
         brief["analysis_contract"] = run.get("analysis_contract")
@@ -480,8 +545,9 @@ async def live_run(run: dict, request: dict) -> None:
                             event(run, "plan", "Search arguments did not match the allowed catalog lookup format; no tool was dispatched.",
                                   tool="search/arguments", status="error")
                         except RoutePolicyError as error:
-                            result_message = str(error)
-                            event(run, "research", "A proposed route call was rejected by the application's public-data policy.", provider="DatasetFit", tool=name, status="error")
+                            result_message, safe_reason, category = route_policy_feedback(error)
+                            event(run, "research", "Route policy rejected the proposal: " + safe_reason,
+                                  provider="DatasetFit", tool="execute/" + category, status="error")
                         except Exception:
                             result_message = "Router operation failed or timed out. Do not claim it succeeded; recover within remaining call budget or return limitations."
                             event(run, "research", "Router operation failed or timed out; no result claimed.", provider="Produck", tool=name, status="error", duration_ms=(time.monotonic() - started) * 1000)

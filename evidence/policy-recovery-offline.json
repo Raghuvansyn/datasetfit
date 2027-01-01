@@ -1,0 +1,70 @@
+{
+  "checked_at": "2027-01-01T09:32:06.781296+00:00",
+  "offline": true,
+  "provider_credentials_cleared": true,
+  "matrix": [
+    {
+      "python": "3.11",
+      "checks": [
+        {
+          "name": "dependencies",
+          "returncode": 0,
+          "tests": null
+        },
+        {
+          "name": "engine",
+          "returncode": 0,
+          "tests": 9
+        },
+        {
+          "name": "suite",
+          "returncode": 0,
+          "tests": 206
+        },
+        {
+          "name": "export",
+          "returncode": 0,
+          "tests": null
+        }
+      ],
+      "passed": true
+    },
+    {
+      "python": "3.13",
+      "checks": [
+        {
+          "name": "dependencies",
+          "returncode": 0,
+          "tests": null
+        },
+        {
+          "name": "engine",
+          "returncode": 0,
+          "tests": 9
+        },
+        {
+          "name": "suite",
+          "returncode": 0,
+          "tests": 206
+        },
+        {
+          "name": "export",
+          "returncode": 0,
+          "tests": null
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "node": [
+    {
+      "name": "syntax",
+      "returncode": 0
+    },
+    {
+      "name": "frontend",
+      "returncode": 0
+    }
+  ],
+  "passed": true
+}
